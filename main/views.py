@@ -4,14 +4,17 @@ from django.shortcuts import render
 # Create your views here.
 def index(request):
     context = {
-        'title': 'Home',
-        'content': 'Главная старница Page content',
-        'list': ['fir', 'sec'],
-        'dict': {'fir' : 1},
-        'bool': True,
+        'title': 'Home - Главная страница',
+        'content': 'Магазин мебели HOME',
 
     }
     return render(request, 'main/index.html', context)
 
 def about(request):
-    return HttpResponse('About page')
+    context = {
+        'title': 'About - О нас',
+        'content': 'Немного о нас',
+        'text_on_page': "Текст о том какой магазин классный, и какой хороший товар",
+
+    }
+    return render(request, 'main/about.html', context)
