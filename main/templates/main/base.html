@@ -1,4 +1,7 @@
 {% load static %}
+
+{% load good_tags %}
+
 <!DOCTYPE html>
 <html lang="ru">
   <head>
@@ -87,9 +90,11 @@
               <img class="mx-1" src="{% static 'deps/icons/grid-fill.svg' %}" alt="Catalog Icon" width="16" height="16" />
             </button>
             <ul class="dropdown-menu bg-dark" data-bs-theme="dark">
+
+              {% tag_categories  as categories %}
               {% for category in categories %}
                 <li>
-                  <a class="dropdown-item text-white" href="{% url 'catalog:index' %}">{{category.name}}</a>
+                  <a class="dropdown-item text-white" href="{% url 'catalog:index' %}">{{ category.name }}</a>
                 </li>
               {% endfor %}
             </ul>
@@ -166,6 +171,7 @@
           <div class="col-lg-10">
             <!-- Контент на странице -->
             {% block content %}
+
             {% endblock %}
           </div>
         </div>
@@ -173,6 +179,7 @@
     </section>
 
     {% block footer %}
+
     {% endblock %}
 
     <script src="{% static 'deps/js/jquery/jquery-3.7.0.min.js' %}"></script>
