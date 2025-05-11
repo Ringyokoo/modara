@@ -41,7 +41,7 @@
           <img src="{% static "deps/images/Not found image.png" %}" class="card-img-top" alt="{{good.name}}" />
         {% endif %}
         <div class="card-body">
-          <a href="../goods/product.html"><p class="card-title">{{good.name}}</p></a>
+          <a href="{% url "catalog:product" good.slug%}"><p class="card-title">{{good.name}}</p></a>
           <p class="card-text text-truncate">{{good.description}}</p>
           <p class="product_id">{{good.display_id}}</p>
           <div class="d-flex justify-content-between">
