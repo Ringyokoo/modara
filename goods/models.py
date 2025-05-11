@@ -14,6 +14,39 @@ class Categories(models.Model):
 
     def __str__(self):
         return self.name
+    
+
+class Gender(models.TextChoices):
+    MALE = 'M', 'Мужской'
+    FEMALE = 'F', 'Женский'
+    UNISEX = 'U', 'Унисекс'
+
+    class Meta:
+        db_table = "gender"
+        verbose_name = "Пол"
+
+    def __str__(self):
+        return self.name
+
+
+class SubCategory(models.Model):
+    name = models.CharField(max_length=150, unique=True, verbose_name="Название")
+    slug = models.SlugField( max_length=200, unique=True, blank=True, null=True, verbose_name="URL")
+    parent = models.ForeignKey(to=Categories, on_delete=models.CASCADE, verbose_name='Категория')
+    gender = models.CharField(
+        max_length=1,
+        choices=Gender.choices,
+        default=Gender.UNISEX,
+        verbose_name="Пол",
+    )
+
+    class Meta:
+        db_table = "subcategory"
+        verbose_name = "Подкатегорию"
+        verbose_name_plural = "Подкатегории"
+
+    def __str__(self):
+        return self.name
 
 
 class Products(models.Model):
@@ -35,6 +68,8 @@ class Products(models.Model):
     category = models.ForeignKey(
         to=Categories, on_delete=models.PROTECT, verbose_name="Категория"
     )
+    subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, null=True, blank=True)
+    gender = models.CharField(max_length=1, choices=Gender.choices, default=Gender.UNISEX)
 
     class Meta:
         db_table = "product"
@@ -46,6 +81,7 @@ class Products(models.Model):
     
     def display_id(self):
         return f'{self.id:05}'
+
     
     def calculate_price(self):
         if self.discount:

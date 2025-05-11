@@ -36,3 +36,8 @@ body {
   border-radius: 15px;
   font-size: 0.7rem;
 }
+
+.btn-light.active {
+  background-color: #007bff;
+  color: white;
+}

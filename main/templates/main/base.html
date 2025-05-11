@@ -89,12 +89,27 @@
               Каталог
               <img class="mx-1" src="{% static 'deps/icons/grid-fill.svg' %}" alt="Catalog Icon" width="16" height="16" />
             </button>
-            <ul class="dropdown-menu bg-dark" data-bs-theme="dark">
 
-              {% tag_categories  as categories %}
+            <div class="filter-buttons">
+              <button class="btn btn-light" id="women-btn">Женщины</button>
+              <button class="btn btn-light" id="men-btn">Мужчины</button>
+            </div>
+
+            <ul class="dropdown-menu bg-dark" data-bs-theme="dark">
+              {% tag_categories as categories %}
               {% for category in categories %}
                 <li>
-                  <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug%}">{{ category.name }}</a>
+                  <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug %}">{{ category.name }}</a>
+                  <ul>
+                    {% tag_subCategories as subCategories %}
+                    {% for SubCategory in subCategories %}
+                      {% if category == SubCategory.parent %}
+                          <li data-gender="{{ SubCategory.gender }}" class="subcategory-item">
+                            <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug SubCategory.slug %}">{{ SubCategory.name }}</a>
+                          </li>
+                      {% endif %}
+                    {% endfor %}
+                  </ul>
                 </li>
               {% endfor %}
             </ul>
@@ -186,5 +201,43 @@
     <script src="{% static 'deps/js/jquery-events.js' %}"></script>
     <script src="{% static 'deps/js/jquery-ajax.js' %}"></script>
     <script src="{% static 'deps/js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const womenBtn = document.getElementById('women-btn')
+        const menBtn = document.getElementById('men-btn')
+        const subcategoryItems = document.querySelectorAll('.subcategory-item')
+      
+        // Функция для фильтрации подкатегорий
+        function filterSubcategories(gender) {
+          subcategoryItems.forEach((item) => {
+            const itemGender = item.getAttribute('data-gender')
+            if (gender === 'women' && (itemGender === 'F' || itemGender === 'U')) {
+              item.style.display = 'block'
+            } else if (gender === 'men' && (itemGender === 'M' || itemGender === 'U')) {
+              item.style.display = 'block'
+            } else {
+              item.style.display = 'none'
+            }
+          })
+        }
+      
+        // Обработчики кликов
+        womenBtn.addEventListener('click', () => {
+          filterSubcategories('women')
+          womenBtn.classList.add('active')
+          menBtn.classList.remove('active')
+        })
+      
+        menBtn.addEventListener('click', () => {
+          filterSubcategories('men')
+          menBtn.classList.add('active')
+          womenBtn.classList.remove('active')
+        })
+      
+        // Инициализация: показываем подкатегории для женщин по умолчанию
+        filterSubcategories('women')
+      })
+    </script>
   </body>
 </html>
