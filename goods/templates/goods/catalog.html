@@ -9,15 +9,19 @@
     <div class="dropdown mb-2">
       <button class="btn btn-dark dropdown-toggle z-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">Фильтры</button>
       <div class="dropdown-menu bg-dark p-3" data-bs-theme="dark">
-        <form action="{% if sub_slug_url %}
+        <form action=" {% if request.GET.q%}
+                        {% url "catalog:search" %}
+                       {% elif sub_slug_url %}
                         {% url "catalog:index" slug_url sub_slug_url %}
-                      {% else %}
+                       {% else %}
                          {% url "catalog:index" slug_url %}
-                      {% endif %}" method="get">
+                       {% endif %}" method="get">
           <div class="form-check text-white mx-3">
             <input class="form-check-input" type="checkbox" name="on_sale" id="onSaleCheck" value="on"  
             {% if request.GET.on_sale == 'on' %}checked{% endif %} />
-            {% comment %} <input type="hidden" name="q" value="{{ request.GET.q }}" /> {% endcomment %}
+            {% if request.GET.q %}
+              <input type="hidden" name="q" value="{{ request.GET.q }}" />
+            {% endif %}
             <label class="form-check-label" for="onSaleCheck">Товары по акции</label>
           </div>
           <p class="text-white mx-3 mt-3">Сортировать:</p>
