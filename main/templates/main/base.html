@@ -8,8 +8,11 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="{% static 'deps/css/bootstrap/bootstrap.min.css' %}" />
+    {% comment %} <link rel="stylesheet" href="{% static 'deps/css/bootstrap/bootstrap.min.css' %}" /> {% endcomment %}
     <link rel="stylesheet" href="{% static 'deps/css/my_css.css' %}" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <!-- Стиль footer-a для главной страницы -->
     {% block css %}
 
@@ -80,7 +83,13 @@
       </nav>
     </header>
     <section>
+      
       <div class="container">
+        <div class="filter-buttons">
+             <a class="btn btn-light" id="women-btn"  href="{% url 'catalog:index' 'F' %}">Женщины</a>
+              <a class="btn btn-light" id="men-btn" href="{% url 'catalog:index' 'M' %}">Мужчины</a>
+            </div>
+
         <!-- Каталог и корзина с фиксированным расположением на странице -->
         <div class="row mt-1 position-fixed z-3">
           <!-- Каталог -->
@@ -90,12 +99,10 @@
               <img class="mx-1" src="{% static 'deps/icons/grid-fill.svg' %}" alt="Catalog Icon" width="16" height="16" />
             </button>
 
-            <div class="filter-buttons">
-              <button class="btn btn-light" id="women-btn">Женщины</button>
-              <button class="btn btn-light" id="men-btn">Мужчины</button>
-            </div>
-
+            
             <ul class="dropdown-menu bg-dark" data-bs-theme="dark">
+              {% comment %} <li><a class="dropdown-item text-white" href="{% url 'catalog:index' 'F' %}" 
+         {% if selected_gender == 'F' %}class="active"{% endif %}>Женщины</a></li> {% endcomment %}
               {% tag_categories as categories %}
               {% for category in categories %}
                 <li>
@@ -197,10 +204,13 @@
 
     {% endblock %}
 
-    <script src="{% static 'deps/js/jquery/jquery-3.7.0.min.js' %}"></script>
+    {% comment %} <script src="{% static 'deps/js/jquery/jquery-3.7.0.min.js' %}"></script>
     <script src="{% static 'deps/js/jquery-events.js' %}"></script>
     <script src="{% static 'deps/js/jquery-ajax.js' %}"></script>
-    <script src="{% static 'deps/js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'deps/js/bootstrap/bootstrap.bundle.min.js' %}"></script> {% endcomment %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
