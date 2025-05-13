@@ -10,7 +10,7 @@ def index(request):
    
 
     context = {
-        'title': 'Home - Главная страница',
+        'title': 'modARa - Главная страница',
         'content': 'Магазин мебели HOME',
 
     }
