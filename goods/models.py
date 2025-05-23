@@ -2,6 +2,7 @@ import re
 from django.db import models
 from django.db.models import JSONField
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.urls import reverse
 
 
 class Categories(models.Model):
@@ -35,7 +36,7 @@ class Gender(models.TextChoices):
 class SubCategory(models.Model):
     name = models.CharField(max_length=150, unique=True, verbose_name="Название")
     slug = models.SlugField( max_length=200, unique=True, blank=True, null=True, verbose_name="URL")
-    parent = models.ForeignKey(to=Categories, on_delete=models.CASCADE, verbose_name='Категория')
+    category = models.ForeignKey(to=Categories, on_delete=models.CASCADE, verbose_name='Категория')
     gender = models.CharField(
         max_length=1,
         choices=Gender.choices,
@@ -71,8 +72,8 @@ class Products(models.Model):
     category = models.ForeignKey(
         to=Categories, on_delete=models.PROTECT, verbose_name="Категория"
     )
-    subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, null=True, blank=True)
-    gender = models.CharField(max_length=1, choices=Gender.choices, default=Gender.UNISEX)
+    subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Подкатегория")
+    gender = models.CharField(max_length=1, choices=Gender.choices, default=Gender.UNISEX, verbose_name="Пол")
 
     class Meta:
         db_table = "product"
@@ -81,7 +82,11 @@ class Products(models.Model):
         ordering = ("id", )
 
     def __str__(self):
-        return f'{self.name} Количество {self.quantity}'
+        return self.name
+    
+    def get_absolute_url(self):
+        return reverse("catalog:product", kwargs={"product_slug": self.slug})
+    
     
     def display_id(self):
         return f'{self.id:05}'
