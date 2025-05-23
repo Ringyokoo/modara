@@ -1,3 +1,4 @@
+import re
 from django.db import models
 from django.db.models import JSONField
 from django.core.validators import MinValueValidator, MaxValueValidator
@@ -64,7 +65,7 @@ class Products(models.Model):
         default=0, verbose_name="Цена", validators=[MinValueValidator(0), MaxValueValidator(100000)]
     )
     discount = models.IntegerField(
-        default=price, verbose_name="Цена со скидкой", validators=[MinValueValidator(0), MaxValueValidator(100000)]
+        default=0, verbose_name="Цена со скидкой", blank=True, null=True, validators=[MinValueValidator(0), MaxValueValidator(100000)]
     )
     quantity = models.PositiveIntegerField(default=0, verbose_name="Количество")
     category = models.ForeignKey(
@@ -89,5 +90,11 @@ class Products(models.Model):
     def calculate_discount(self):
         if self.discount:
             return f'{99 - (self.discount * 100 // self.price)}'
+        
+        return self.price
+    
+    def sell_price(self):
+        if self.discount and self.discount != self.price:
+            return self.discount
         
         return self.price
