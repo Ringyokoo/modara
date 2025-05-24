@@ -117,7 +117,7 @@
                   <ul>
                     {% tag_subCategories as subCategories %}
                     {% for SubCategory in subCategories %}
-                      {% if category == SubCategory.parent %}
+                      {% if category == SubCategory.category %}
                           <li data-gender="{{ SubCategory.gender }}" class="subcategory-item">
                             <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug SubCategory.slug %}">{{ SubCategory.name }}</a>
                           </li>
