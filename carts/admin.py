@@ -13,7 +13,7 @@ class CartTabAdmin(admin.TabularInline):
 
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
-    list_display = [ "user_display", "product", "product__category","product__subcategory", "quantity", "created_timestamp",]
+    list_display = [ "user_display", "product", "product_category","product_subcategory", "quantity", "created_timestamp",]
     search_fields = [ "user", "product", "quantity", ]
     list_filter = [ "created_timestamp", "user", "product", ]
 
@@ -21,3 +21,14 @@ class CartAdmin(admin.ModelAdmin):
         if obj.user:
             return str(obj.user)
         return "Анонимный пользователь"
+    
+    def product_category(self, obj):
+        return str(obj.product.category)
+    
+    def product_subcategory(self, obj):
+        return str(obj.product.subcategory)
+
+    # user_display and product_display alter name of columns in admin panel
+    user_display.short_description = "Пользователь"
+    product_category.short_description = "Категория"
+    product_subcategory.short_description = "Подкатегория"
