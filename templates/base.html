@@ -1,4 +1,5 @@
 {% load static %}
+{% load cache %}
 
 {% load good_tags %}
 
@@ -93,8 +94,8 @@
       
       <div class="container">
         <div class="filter-buttons">
-             <a class="btn btn-light" id="women-btn"  href="{% url 'catalog:index' 'F' %}">Женщины</a>
-              <a class="btn btn-light" id="men-btn" href="{% url 'catalog:index' 'M' %}">Мужчины</a>
+             {% comment %} <a class="btn btn-light" id="women-btn"  href="{% url 'catalog:index' 'F' %}">Женщины</a>
+              <a class="btn btn-light" id="men-btn" href="{% url 'catalog:index' 'M' %}">Мужчины</a> {% endcomment %}
             </div>
 
         <!-- Каталог и корзина с фиксированным расположением на странице -->
@@ -108,24 +109,21 @@
 
             
             <ul class="dropdown-menu bg-dark" data-bs-theme="dark">
-              {% comment %} <li><a class="dropdown-item text-white" href="{% url 'catalog:index' 'F' %}" 
-         {% if selected_gender == 'F' %}class="active"{% endif %}>Женщины</a></li> {% endcomment %}
-              {% tag_categories as categories %}
-              {% for category in categories %}
+              {% cache 60 catalog_categories  %}
+              {% get_categories_with_subcategories as category_list %}
+             {% for category, subcategories in category_list %}
                 <li>
                   <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug %}">{{ category.name }}</a>
                   <ul>
-                    {% tag_subCategories as subCategories %}
-                    {% for SubCategory in subCategories %}
-                      {% if category == SubCategory.category %}
-                          <li data-gender="{{ SubCategory.gender }}" class="subcategory-item">
-                            <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug SubCategory.slug %}">{{ SubCategory.name }}</a>
-                          </li>
-                      {% endif %}
+                    {% for subcategory in subcategories %}
+                      <li data-gender="{{ subcategory.gender }}" class="subcategory-item">
+                        <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug subcategory.slug %}">{{ subcategory.name }}</a>
+                      </li>
                     {% endfor %}
                   </ul>
                 </li>
               {% endfor %}
+              {% endcache %}
             </ul>
           </div>
           <!-- Значек корзины, вызывает модальное окно -->
@@ -165,7 +163,7 @@
     <script src="{% static 'deps/js/jquery-ajax.js' %}"></script>
 
 
-    <script>
+    {% comment %} <script>
       document.addEventListener('DOMContentLoaded', () => {
         const womenBtn = document.getElementById('women-btn')
         const menBtn = document.getElementById('men-btn')
@@ -201,6 +199,6 @@
         // Инициализация: показываем подкатегории для женщин по умолчанию
         filterSubcategories('women')
       })
-    </script>
+    </script> {% endcomment %}
   </body>
 </html>
