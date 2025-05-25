@@ -10,7 +10,7 @@ from carts.models import Cart
 from carts.utils import get_user_carts
 from goods.models import Products
 
-class CartAddView(CartMixin,View):
+class CartAddView(CartMixin, View):
     def post(self, request):
         product_id = request.POST.get("product_id")
         product = Products.objects.get(id=product_id)
@@ -27,30 +27,56 @@ class CartAddView(CartMixin,View):
                 product=product, quantity=1
             )
 
+        # Получаем обновлённый cart (если он только что создан)
+        cart = self.get_cart(request, product=product)
+
+        # Рендерим HTML-фрагмент с блоком - quantity +
+        try:
+            cart_item_html = render_to_string('carts/includes/cart_item_button.html', {
+                'product': product,
+            }, request=request)
+
+        except Exception as e:
+            cart_item_html = ''
+            print("⚠️ Ошибка рендера cart_item_button:", e)
+
         response_data = {
             "message": "Товар добавлен в корзину",
-            "cart_items_html": self.render_cart(request)
+            "cart_items_html": self.render_cart(request),
+            "cart_item_button_html": cart_item_html,
         }
         return JsonResponse(response_data)
     
 class CartChangeView(CartMixin, View):
     def post(self, request):
         cart_id = request.POST.get("cart_id")
-        
         cart = self.get_cart(request, cart_id=cart_id)
 
-        cart.quantity = request.POST.get("quantity")
-        cart.save()
+        quantity = int(request.POST.get("quantity"))
+        product = cart.product
 
-        quantity = cart.quantity
+        if quantity == 0:
+            cart.delete()
+        else:
+            cart.quantity = quantity
+            cart.save()
+
+        cart_item_button_html = render_to_string(
+            'carts/includes/cart_item_button.html',
+            {'product': product},
+            request=request
+        )
 
         response_data = {
             "message": "Количество изменено",
             "quantity": quantity,
-            'cart_items_html': self.render_cart(request)
+            "product_id": product.id,
+            "cart_item_button_html": cart_item_button_html,
+            "cart_items_html": self.render_cart(request),
         }
 
         return JsonResponse(response_data)
+
 
 
 class CartRemoveView(CartMixin, View):
@@ -59,12 +85,22 @@ class CartRemoveView(CartMixin, View):
         
         cart = self.get_cart(request, cart_id=cart_id)
         quantity = cart.quantity
+        product = cart.product  # нужно, чтобы вернуть кнопку
         cart.delete()
+
+        # 🔥 Рендерим кнопку "Добавить в корзину"
+        cart_item_button_html = render_to_string(
+            'carts/includes/cart_item_button.html',  # ← Путь к шаблону
+            {'product': product},                    # ← Передаём product
+            request=request
+        )
 
         response_data = {
             "message": "Товар удален из корзины",
             "quantity_deleted": quantity,
-            'cart_items_html': self.render_cart(request)
+            'cart_items_html': self.render_cart(request),
+            "cart_item_button_html": cart_item_button_html,  # ← Добавили!
+            "product_id": product.id,  # ← добавляем!
         }
 
         return JsonResponse(response_data)

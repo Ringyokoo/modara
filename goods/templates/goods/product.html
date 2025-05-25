@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% load carts_tags %}
+
+
 {% block modal_cart %}
   {% include 'includes/carts_button.html' %}
 {% endblock %}
@@ -40,13 +43,21 @@
             </div>
             <!-- Описание товара -->
             <div class="card-body">
+              {% for size in product.sizes.all %}
+              <button>{{ size }}</button>
+              {% endfor %}
               <p class="card-text">
                 Цена: <strong>{{ product.sell_price }} ₽</strong>
               </p>
               <h5 class="card-title">{{ product.name }}</h5>
               <p class="card-text">{{ product.description }}</p>
-              <a href="{% url 'cart:cart_add' %}" class="btn btn-dark add-to-cart" data-product-id="{{ product.id }}">
-                {% csrf_token %}Добавить в корзину</a>
+              <p class="card-text">{{ product.composition }}</p>
+              <p class="card-text">{{ product.color }}</p>
+              <p class="card-text"> <a href="{{ product.link }}" target="_blank">Перейти на сайт</a></p>
+              
+              <div class="product-cart-block" data-product-id="{{ product.id }}">
+                {% include "carts/includes/cart_item_button.html" with product=product %}
+              </div>
             </div>
           </div>
         </div>

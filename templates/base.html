@@ -109,22 +109,27 @@
             </button>
 
             
-            <ul class="dropdown-menu bg-dark" data-bs-theme="dark">
-              {% cache 60 catalog_categories  %}
-              {% get_categories_with_subcategories as category_list %}
-             {% for category, subcategories in category_list %}
-                <li>
-                  <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug %}">{{ category.name }}</a>
-                  <ul>
-                    {% for subcategory in subcategories %}
-                      <li data-gender="{{ subcategory.gender }}" class="subcategory-item">
-                        <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug subcategory.slug %}">{{ subcategory.name }}</a>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                </li>
-              {% endfor %}
-              {% endcache %}
+            <div class="btn-group" role="group" aria-label="Выбор пола">
+              <button class="btn btn-secondary gender-filter" data-gender="F">Женщины</button>
+              <button class="btn btn-secondary gender-filter" data-gender="M">Мужчины</button>
+            </div>
+
+            <ul class="dropdown-menu bg-dark" data-bs-theme="dark" id="category-dropdown">
+              {% cache 60 catalog_categories %}
+                {% get_categories_with_subcategories as category_list %}
+                {% for category, subcategories in category_list %}
+                  <li>
+                    <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug %}">{{ category.name }}</a>
+                    <ul>
+                      {% for subcategory in subcategories %}
+                        <li data-gender="{{ subcategory.gender }}" class="subcategory-item">
+                          <a class="dropdown-item text-white" href="{% url 'catalog:index' category.slug subcategory.slug %}">{{ subcategory.name }}</a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </li>
+                {% endfor %}
+                {% endcache %}
             </ul>
           </div>
           <!-- Значек корзины, вызывает модальное окно -->

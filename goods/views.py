@@ -1,7 +1,7 @@
 from django.http import Http404
 from django.views.generic import DetailView, ListView
 
-from goods.models import Products
+from goods.models import Gender, Products, Variant
 from goods.utils import q_search
 
 
@@ -18,6 +18,7 @@ class CatalogView(ListView):
         on_sale = self.request.GET.get('on_sale')
         order_by = self.request.GET.get('order_by')
         query = self.request.GET.get('q')
+        gender = self.request.GET.get("gender")  # ← Новый параметр
         allow_empty = False
 
         if query:
@@ -39,6 +40,9 @@ class CatalogView(ListView):
 
             if on_sale:
                 goods = goods.filter(discount__gt=0)
+
+            if gender in dict(Gender.choices):  # ← Добавлен фильтр по полу
+                goods = goods.filter(gender__in=[gender, Gender.UNISEX])   
 
             if order_by and order_by != 'default':
                 goods = goods.order_by(order_by)
@@ -65,7 +69,14 @@ class ProductView(DetailView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = self.object.name
+        product = self.get_object()
+        context['title'] = product.name
+        context['variants'] = (
+            Variant.objects
+            .filter(product=product)
+            .select_related('size')
+            .order_by('size__order')
+        )
         return context
 
 # def catalog(request, category_slug=None, subcategory_slug=None):

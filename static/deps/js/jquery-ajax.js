@@ -43,6 +43,13 @@ $(document).ready(function () {
                 var cartItemsContainer = $("#cart-items-container");
                 cartItemsContainer.html(data.cart_items_html);
 
+                // Обновляем содержимое корзины
+                $("#cart-items-container").html(data.cart_items_html);
+
+                // Меняем блок кнопки
+                $(`.product-cart-block[data-product-id="${product_id}"]`).html(data.cart_item_button_html);
+               
+
             },
 
             error: function (data) {
@@ -91,8 +98,15 @@ $(document).ready(function () {
                 goodsInCartCount.text(cartCount);
 
                 // Меняем содержимое корзины на ответ от django (новый отрисованный фрагмент разметки корзины)
-                var cartItemsContainer = $("#cart-items-container");
-                cartItemsContainer.html(data.cart_items_html);
+                // var cartItemsContainer = $("#cart-items-container");
+                // cartItemsContainer.html(data.cart_items_html);
+
+                 // Обновляем корзину
+                $("#cart-items-container").html(data.cart_items_html);
+
+                // 🔥 Надёжно используем возвращённый product_id
+                const productId = data.product_id;
+                $(`.product-cart-block[data-product-id="${productId}"]`).html(data.cart_item_button_html);
 
             },
 
@@ -117,7 +131,7 @@ $(document).ready(function () {
         // Берем значение количества товара
         var currentValue = parseInt($input.val());
         // Если количества больше одного, то только тогда делаем -1
-        if (currentValue > 1) {
+        if (currentValue > 0) {
             $input.val(currentValue - 1);
             // Запускаем функцию определенную ниже
             // с аргументами (id карты, новое количество, количество уменьшилось или прибавилось, url)
@@ -154,18 +168,17 @@ $(document).ready(function () {
             },
  
             success: function (data) {
-                
- 
-                // Изменяем количество товаров в корзине
                 var goodsInCartCount = $("#goods-in-cart-count");
                 var cartCount = parseInt(goodsInCartCount.text() || 0);
                 cartCount += change;
                 goodsInCartCount.text(cartCount);
 
-                // Меняем содержимое корзины
-                var cartItemsContainer = $("#cart-items-container");
-                cartItemsContainer.html(data.cart_items_html);
+                $("#cart-items-container").html(data.cart_items_html);
 
+                // 🔁 ВСЕГДА обновляем .product-cart-block, если сервер прислал новый html
+                if (data.cart_item_button_html && data.product_id) {
+                    $(`.product-cart-block[data-product-id="${data.product_id}"]`).html(data.cart_item_button_html);
+                }
             },
             error: function (data) {
                 console.log("Ошибка при добавлении товара в корзину");
@@ -204,6 +217,33 @@ $(document).ready(function () {
             $("#deliveryAddressField").hide();
         }
     });
+
+
+    let selectedGender = null;
+
+    document.querySelectorAll('.gender-filter').forEach(button => {
+    button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        selectedGender = this.getAttribute('data-gender'); // ← сохраняем выбор
+
+        // скрываем неподходящие подкатегории
+        document.querySelectorAll('.subcategory-item').forEach(item => {
+        const itemGender = item.getAttribute('data-gender');
+        item.style.display = (itemGender === selectedGender || itemGender === 'U') ? 'list-item' : 'none';
+
+        // обновляем ссылку внутри каждой подкатегории
+        const link = item.querySelector('a');
+        const url = new URL(link.href);
+        url.searchParams.set('gender', selectedGender);  // ← добавляем/заменяем параметр
+        link.href = url.toString();
+        });
+    });
+    });
+
+
+
 
 
     // // Форматирования ввода номера телефона в форме (xxx) xxx-хххx
@@ -251,5 +291,7 @@ $(document).ready(function () {
 //   });
 
 //  
+
+
 
 });

@@ -1,8 +1,9 @@
-import re
 from django.db import models
 from django.db.models import JSONField
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.urls import reverse
+
+from django.utils.text import slugify
 
 
 class Categories(models.Model):
@@ -52,13 +53,60 @@ class SubCategory(models.Model):
     def __str__(self):
         return self.name
 
+class Size(models.Model):
+    category = models.ForeignKey('Categories', on_delete=models.PROTECT)
+    name      = models.CharField(max_length=10)
+    order     = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        unique_together = ('category', 'name')
+        ordering        = ('category', 'order')
+
+    def __str__(self):
+        return self.name
 
 class Products(models.Model):
     name = models.CharField(max_length=150, unique=True, verbose_name="Название")
     slug = models.SlugField(
         max_length=200, unique=True, blank=True, null=True, verbose_name="URL"
     )
-    description = models.JSONField(blank=True, null=True, verbose_name="Описание")
+    description = models.CharField(max_length=1000, blank=True, null=True, verbose_name="Описание")
+    composition = models.CharField( max_length=100, blank=True, null=True, verbose_name="Состав")
+    COLOR_CHOICES = [
+        ('black',  'Чёрный'),
+        ('grey',   'Серый'),
+        ('white',  'Белый'),
+        ('beige',  'Бежевый'),
+        ('red',    'Красный'),
+        ('pink',   'Розовый'),
+        ('orange', 'Оранжевый'),
+        ('yellow', 'Жёлтый'),
+        ('green',  'Зелёный'),
+        ('olive',  'Оливковый'),
+        ('blue',   'Голубой'),
+        ('aqua',   'Бирюзовый'),
+        ('navy',   'Темно-синий'),
+        ('brown',  'Коричневый'),
+        ('purple', 'Фиолетовый'),
+        ('gold',   'Золотой'),
+        ('silver', 'Серебряный'),
+        ('other',  'Другой'),
+        # …
+    ]
+    color = models.CharField(
+        max_length=20,
+        choices=COLOR_CHOICES,
+        default='other',
+        verbose_name='Цвет'
+    )
+    link = models.URLField(blank=True, null=True, verbose_name="Ссылка")
+
+    sizes = models.ManyToManyField(
+        Size,
+        through='Variant',
+        related_name='products'
+    )
+
     image = models.ImageField(
         upload_to="goods_images", blank=True, null=True, verbose_name="Изображение"
     )
@@ -103,3 +151,40 @@ class Products(models.Model):
             return self.discount
         
         return self.price
+
+
+
+    
+class Variant(models.Model):
+    """
+    Конкретное предложение: кофточка #123 размера S, 10 шт на складе.
+    """
+    product  = models.ForeignKey(Products, on_delete=models.CASCADE)
+    size     = models.ForeignKey(Size,     on_delete=models.PROTECT)
+    sku      = models.CharField(max_length=50, blank=True)          # артикул
+    price    = models.PositiveSmallIntegerField(default=0, blank=True, null=True)
+    quantity = models.PositiveIntegerField(default=0, verbose_name='Остаток')
+
+    def save(self, *args, **kwargs):
+        if not self.sku:
+            base = f"{slugify(self.product.name)[:10].upper()}-{slugify(self.size.name).replace('-', '').upper()}"
+            sku  = base
+            i = 1
+            while Variant.objects.filter(sku=sku).exists():
+                i += 1
+                sku = f"{base}-{i}"
+            self.sku = sku
+        super().save(*args, **kwargs)
+
+    class Meta:
+        unique_together = ('product', 'size')       # один размер – один вариант
+        ordering        = ('product', 'size')
+
+    def clean(self):
+        # проверяем, что размер относится к той же категории, что и товар
+        if self.size.category_id != self.product.category_id:
+            from django.core.exceptions import ValidationError
+            raise ValidationError('Размер не соответствует категории товара.')
+
+    def __str__(self):
+        return f'{self.product} – {self.size}'
