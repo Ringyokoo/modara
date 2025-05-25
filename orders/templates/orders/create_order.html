@@ -4,6 +4,15 @@
 
 {% load carts_tags %}
 
+{% block css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/css/intlTelInput.min.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/intlTelInput.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js"></script>
+<script src="https://unpkg.com/imask@7.6.0/dist/imask.min.js"></script>
+
+
+{% endblock css %}
+
 {% block content %}
   <div class="bg-white p-4 mb-4 mx-2 rounded custom-shadow">
     <div class="container">
@@ -39,42 +48,84 @@
                 {% endif %}
               </div>
               <div class="col-md-6 mb-3">
+                
                 <label for="id_phone_number" class="form-label">Номер телефона*:</label>
-                +7<input type="text" class="form-control" id="id_phone_number" name="phone_number" placeholder="(000) 000-00-00" value="{% if form.phone_number.value %}{{ form.phone_number.value }}{% endif %}" required />
-                {% if form.phone_number.errors %}
+                <input type="tel" class="form-control" id="id_phone_number"
+                      name="phone_number"  required>
+                <div id="phone_number_error" class="text-danger" style="display:none;">
+                  Некорректный номер телефона
+                </div>
+
+                {% comment %} <label for="id_phone_number" class="form-label">Номер телефона*:</label>
+                <input type="text" class="form-control" id="id_phone_number" name="phone_number" placeholder="(000) 000-00-00" value="{% if form.phone_number.value %}{{ form.phone_number.value }}{% endif %}" required /> {% endcomment %}
+                {% comment %} {% if form.phone_number.errors %}
                   <div class="alert alert-danger alert-dismissible fade show">{{ form.phone_number.errors }}</div>
                 {% endif %}
-                <div class="alert alert-danger alert-dismissible fade show" style="display: none" id="phone_number_error">Неверный формат номера</div>
+                <div class="alert alert-danger alert-dismissible fade show" style="display: none" id="phone_number_error">Неверный формат номера</div> {% endcomment %}
               </div>
               <div class="col-md-12 mb-3">
-                <label for="delivery" class="form-label">Способ доставки:</label>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="requires_delivery" id="id_requires_delivery" value="1" checked />
-                  <label class="form-check-label" for="id_requires_delivery">Нужна доставка</label>
-                </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="requires_delivery" id="id_requires_delivery" value="0" />
-                  <label class="form-check-label" for="id_requires_delivery">Самовывоз</label>
-                </div>
+                <!-- Групповую подпись лучше делать <legend>, а не label -->
+                <fieldset class="border-0 p-0 m-0">
+                  <legend class="form-label mb-2">Способ доставки:</legend>
+
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                          type="radio"
+                          name="requires_delivery"
+                          id="requires_delivery_yes"
+                          value="1"
+                          checked>
+                    <label class="form-check-label" for="requires_delivery_yes">
+                      Нужна доставка
+                    </label>
+                  </div>
+
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                          type="radio"
+                          name="requires_delivery"
+                          id="requires_delivery_no"
+                          value="0">
+                    <label class="form-check-label" for="requires_delivery_no">
+                      Самовывоз
+                    </label>
+                  </div>
+                </fieldset>
               </div>
               <div class="mb-3" id="deliveryAddressField">
                 <label for="id_delivery_address" class="form-label">Адрес доставки*:</label>
-                <textarea class="form-control" id="id_delivery_address" value="{% if form.delivery_address.value %}{{ form.delivery_address.value }}{% endif %}" name="delivery_address" rows="2"></textarea>
-                {% if form.delivery_address.errors %}
-                  <div class="alert alert-danger alert-dismissible fade show">{{ form.delivery_address.errors }}</div>
-                {% endif %}
+                <input type="text" id="id_delivery_address" name="delivery_address" class="form-control" placeholder="Начните вводить адрес..." autocomplete="off">
+                <div id="suggestions" class="list-group mt-1"></div>
               </div>
-              <div class="col-md-12 mb-3">
-                <label class="form-label">Способ оплаты:</label>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="payment_on_get" id="id_payment_on_get" value="0" checked />
-                  <label class="form-check-label" for="id_payment_on_get">Оплата картой</label>
-                </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="payment_on_get" id="id_payment_on_get" value="1" />
-                  <label class="form-check-label" for="id_payment_on_get">Наличными/картой при плучении</label>
-                </div>
+             <div class="col-md-12 mb-3">
+              <fieldset class="border-0 p-0 m-0">
+                <legend class="form-label mb-2">Способ оплаты:</legend>
+
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                          type="radio"
+                          name="payment_on_get"
+                          id="payment_card"
+                          value="0"
+                          checked>
+                    <label class="form-check-label" for="payment_card">
+                      Оплата картой
+                    </label>
+                  </div>
+
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input"
+                          type="radio"
+                          name="payment_on_get"
+                          id="payment_cash"
+                          value="1">
+                    <label class="form-check-label" for="payment_cash">
+                      Наличными/картой при получении
+                    </label>
+                  </div>
+                </fieldset>
               </div>
+
             </div>
             <button type="submit" class="btn btn-dark">Оформить заказ</button>
           </form>
@@ -82,4 +133,6 @@
       </div>
     </div>
   </div>
+
+  <script src="{% static  "deps/js/myjs.js"  %}"></script>
 {% endblock %}

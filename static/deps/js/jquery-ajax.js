@@ -206,27 +206,50 @@ $(document).ready(function () {
     });
 
 
-    // Форматирования ввода номера телефона в форме (xxx) xxx-хххx
-    document.getElementById('id_phone_number').addEventListener('input', function (e) {
-        var x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
-        e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '')  + (x[4] ? '-' + x[4] : '');
-    });
+    // // Форматирования ввода номера телефона в форме (xxx) xxx-хххx
+    // document.getElementById('id_phone_number').addEventListener('input', function (e) {
+    //     var x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
+    //     e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '')  + (x[4] ? '-' + x[4] : '');
+    // });
 
-    // Проверяем на стороне клинта коррекность номера телефона в форме xxx-xxx-хх-хx
-    $('#create_order_form').on('submit', function (event) {
-        var phoneNumber = $('#id_phone_number').val();
-        var regex = /^\(\d{3}\) \d{3}-\d{2}-\d{2}$/;
+    // // Проверяем на стороне клинта коррекность номера телефона в форме xxx-xxx-хх-хx
+    // $('#create_order_form').on('submit', function (event) {
+    //     var phoneNumber = $('#id_phone_number').val();
+    //     var regex = /^\(\d{3}\) \d{3}-\d{2}-\d{2}$/;
 
-        if (!regex.test(phoneNumber)) {
-            $('#phone_number_error').show();
-            event.preventDefault();
-        } else {
-            $('#phone_number_error').hide();
+    //     if (!regex.test(phoneNumber)) {
+    //         $('#phone_number_error').show();
+    //         event.preventDefault();
+    //     } else {
+    //         $('#phone_number_error').hide();
 
-            // Очистка номера телефона от скобок и тире перед отправкой формы
-            var cleanedPhoneNumber = phoneNumber.replace(/[()\-\s]/g, '');
-            $('#id_phone_number').val(cleanedPhoneNumber);
-        }
-    });
+    //         // Очистка номера телефона от скобок и тире перед отправкой формы
+    //         var cleanedPhoneNumber = phoneNumber.replace(/[()\-\s]/g, '');
+    //         $('#id_phone_number').val(cleanedPhoneNumber);
+    //     }
+    // });
+
+//     const input_phone = document.querySelector("#id_phone_number");
+//   const iti = window.intlTelInput(input_phone, {
+//     initialCountry: "ru",  // или auto с GeoIP
+//     preferredCountries: ["ru", "de", "kz", "ua"],
+//     separateDialCode: true,
+//     utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js"
+//   });
+
+//   $('#create_order_form').on('submit', function (event) {
+//     if (!iti.isValidNumber()) {
+//       $('#phone_number_error').text("Некорректный номер телефона.").show();
+//       event.preventDefault();
+//     } else {
+//       $('#phone_number_error').hide();
+
+//       // Заменяем значение input на полный E.164 формат (например, +4915123456789)
+//       const formattedNumber = iti.getNumber();
+//       input.value = formattedNumber;
+//     }
+//   });
+
+//  
 
 });
