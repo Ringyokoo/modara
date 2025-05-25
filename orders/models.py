@@ -1,5 +1,5 @@
 from django.db import models
-from goods.models import Products
+from goods.models import Products, Variant
 
 from users.models import User
 
@@ -41,6 +41,8 @@ class OrderItem(models.Model):
     price = models.PositiveSmallIntegerField( verbose_name="Цена")
     quantity = models.PositiveIntegerField(default=0, verbose_name="Количество")
     created_timestamp = models.DateTimeField(auto_now_add=True, verbose_name="Дата продажи")
+    variant = models.ForeignKey(Variant, on_delete=models.SET_NULL, null=True, blank=True)
+
 
 
     class Meta:

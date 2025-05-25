@@ -52,3 +52,9 @@ body {
   cursor: pointer;
 }
 
+.variant-option.active {
+  background-color: black;
+  color: white;
+  border-color: black;
+}
+

@@ -38,78 +38,120 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
 
-//   const input_phone = document.querySelector("#id_phone_number");
-//   const iti = window.intlTelInput(input_phone, {
-//     initialCountry: "ru",
-//     preferredCountries: ["ru", "kz", "ua", "by"],
-//     separateDialCode: true,
-//     utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js",
-//   });
+  //   const input_phone = document.querySelector("#id_phone_number");
+  //   const iti = window.intlTelInput(input_phone, {
+  //     initialCountry: "ru",
+  //     preferredCountries: ["ru", "kz", "ua", "by"],
+  //     separateDialCode: true,
+  //     utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js",
+  //   });
 
-//   // Подменяем значение перед отправкой формы
-//   document.getElementById('create_order_form').addEventListener('submit', function (event) {
-//     if (!iti.isValidNumber()) {
-//       document.getElementById('phone_number_error').style.display = 'block';
-//       event.preventDefault();
-//       return;
-//     }
+  //   // Подменяем значение перед отправкой формы
+  //   document.getElementById('create_order_form').addEventListener('submit', function (event) {
+  //     if (!iti.isValidNumber()) {
+  //       document.getElementById('phone_number_error').style.display = 'block';
+  //       event.preventDefault();
+  //       return;
+  //     }
 
-//     document.getElementById('phone_number_error').style.display = 'none';
-//     // Заменяем значение input на полный международный номер
-//     input_phone.value = iti.getNumber();  // E.164 формат: +79991234567
-//   });
+  //     document.getElementById('phone_number_error').style.display = 'none';
+  //     // Заменяем значение input на полный международный номер
+  //     input_phone.value = iti.getNumber();  // E.164 формат: +79991234567
+  //   });
 
-const input_phone = document.querySelector('#id_phone_number');
+  const input_phone = document.querySelector('#id_phone_number');
 
-const iti = intlTelInput(input_phone, {
-  initialCountry: 'ru',
-  preferredCountries: ['ru','kz','ua','by'],
-  separateDialCode: true,
-  nationalMode:   true,
-  utilsScript: 'https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js'
-});
+  const iti = intlTelInput(input_phone, {
+    initialCountry: 'ru',
+    preferredCountries: ['ru', 'kz', 'ua', 'by'],
+    separateDialCode: true,
+    nationalMode: true,
+    utilsScript: 'https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js'
+  });
 
-let mask;                      // одна-единственная маска
+  let mask;                      // одна-единственная маска
 
-function applyMask () {
-  // новый шаблон: "+0 000 000-00-00" и т.п.
-  const pattern = input_phone.placeholder.replace(/\d/g, '0');
+  function applyMask() {
+    // новый шаблон: "+0 000 000-00-00" и т.п.
+    const pattern = input_phone.placeholder.replace(/\d/g, '0');
 
-  // 1-й запуск — просто создаём маску
-  if (!mask) {
-    mask = IMask(input_phone, {
-      mask: pattern,
-      lazy: false,
-      placeholderChar: '_'
-    });
-    return;
+    // 1-й запуск — просто создаём маску
+    if (!mask) {
+      mask = IMask(input_phone, {
+        mask: pattern,
+        lazy: false,
+        placeholderChar: '_'
+      });
+      return;
+    }
+
+    // если шаблон не поменялся — ничего не делаем
+    if (mask.mask === pattern) return;
+
+    // запоминаем позицию курсора
+    const pos = input_phone.selectionStart;
+
+    // меняем маску «на лету» (IMask сохранит введённые цифры)
+    mask.updateOptions({ mask: pattern });
+
+    // возвращаем курсор на прежнее место
+    setTimeout(() => input_phone.setSelectionRange(pos, pos), 0);
   }
 
-  // если шаблон не поменялся — ничего не делаем
-  if (mask.mask === pattern) return;
+  // маска при загрузке и при смене страны
+  applyMask();
+  input_phone.addEventListener('countrychange', applyMask);
 
-  // запоминаем позицию курсора
-  const pos = input_phone.selectionStart;
-
-  // меняем маску «на лету» (IMask сохранит введённые цифры)
-  mask.updateOptions({ mask: pattern });
-
-  // возвращаем курсор на прежнее место
-  setTimeout(() => input_phone.setSelectionRange(pos, pos), 0);
-}
-
-// маска при загрузке и при смене страны
-applyMask();
-input_phone.addEventListener('countrychange', applyMask);
-
-// валидация при уходе с поля
-input_phone.addEventListener('blur', () => {
-  const err = document.getElementById('phone_number_error');
-  err.style.display =
+  // валидация при уходе с поля
+  input_phone.addEventListener('blur', () => {
+    const err = document.getElementById('phone_number_error');
+    err.style.display =
       input_phone.value.trim() && !iti.isValidNumber() ? 'block' : 'none';
-});
+  });
 
 
 
 });
 
+
+$(document).on("click", ".variant-option", function () {
+  $(".variant-option").removeClass("active");
+  $(this).addClass("active");
+
+  const selectedVariantId = $(this).data("variant-id");
+  const productId = $(this).data("product-id");
+
+  // Обновляем кнопку
+  $.ajax({
+    url: "/cart/get-button/",
+    data: { variant_id: selectedVariantId },
+    success: function (data) {
+      const $block = $(`.product-cart-block[data-product-id="${productId}"]`);
+      $block.html(data.html);
+
+      const $btn = $block.find(".add-to-cart");
+      $btn.attr("data-variant-id", selectedVariantId);
+      $btn.removeAttr("disabled");
+
+      // 🆕 Обновляем текст остатка
+      const $stock = $("#variant-stock");
+      if ($stock.length) {
+        if (data.stock <= 0) {
+          $stock.text("Нет в наличии");
+        } else if (data.stock < 10) {
+          $stock.text(`Осталось ${data.stock} шт.`);
+        } else {
+          $stock.text(`В наличии: ${data.stock}`);
+        }
+      }
+    }
+  });
+});
+
+// 🧱 При загрузке страницы сразу блокируем кнопку, если товар с размерами
+$(document).ready(function () {
+  const $btn = $(".product-cart-block .add-to-cart");
+  if ($(".variant-option").length && !$btn.data("variant-id")) {
+    $btn.attr("disabled", true);
+  }
+});

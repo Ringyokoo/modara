@@ -1,4 +1,3 @@
-import re
 from django import template
 
 from carts.models import Cart
@@ -11,5 +10,13 @@ def user_carts(request):
     return get_user_carts(request)
 
 @register.filter
-def get_cart_item(cart_items, product):
-    return next((item for item in cart_items if item.product_id == product.id), None)
+def get_cart_item(cart_items, obj):
+    """
+    Возвращает Cart-объект по продукту (если товар без размеров) или по variant (если с размерами).
+    """
+    if hasattr(obj, 'size'):
+        # Это Variant
+        return next((item for item in cart_items if item.variant_id == obj.id), None)
+    else:
+        # Это Product
+        return next((item for item in cart_items if item.product_id == obj.id and item.variant_id is None), None)

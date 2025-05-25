@@ -13,7 +13,8 @@ $(document).ready(function () {
         var cartCount = parseInt(goodsInCartCount.text() || 0);
 
         // Получаем id товара из атрибута data-product-id
-        var product_id = $(this).data("product-id");
+       var product_id = $(this).data("product-id");
+       var variant_id = $(this).data("variant-id");  // поддержка размеров
 
         // Из атрибута href берем ссылку на контроллер django
         var add_to_cart_url = $(this).attr("href");
@@ -24,6 +25,7 @@ $(document).ready(function () {
             url: add_to_cart_url,
             data: {
                 product_id: product_id,
+                variant_id: variant_id,  // поддержка размеров
                 csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").val(),
             },
             success: function (data) {
@@ -242,6 +244,7 @@ $(document).ready(function () {
     });
     });
 
+    
 
 
 
