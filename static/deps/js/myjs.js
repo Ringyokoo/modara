@@ -114,44 +114,38 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-$(document).on("click", ".variant-option", function () {
+// выбор размера
+$(document).on("click", ".variant-option:not([disabled])", function () {
+  const variantId = $(this).data("variant-id");
+  const productId = $(this).data("product-id");
+
   $(".variant-option").removeClass("active");
   $(this).addClass("active");
 
-  const selectedVariantId = $(this).data("variant-id");
-  const productId = $(this).data("product-id");
-
-  // Обновляем кнопку
-  $.ajax({
-    url: "/cart/get-button/",
-    data: { variant_id: selectedVariantId },
-    success: function (data) {
+  $.get("/cart/get-button/", { variant_id: variantId }, function (data) {
       const $block = $(`.product-cart-block[data-product-id="${productId}"]`);
-      $block.html(data.html);
+      $block.html(data.html);                                   // кнопка
 
-      const $btn = $block.find(".add-to-cart");
-      $btn.attr("data-variant-id", selectedVariantId);
-      $btn.removeAttr("disabled");
-
-      // 🆕 Обновляем текст остатка
+      // показываем stock
       const $stock = $("#variant-stock");
-      if ($stock.length) {
-        if (data.stock <= 0) {
-          $stock.text("Нет в наличии");
-        } else if (data.stock < 10) {
-          $stock.text(`Осталось ${data.stock} шт.`);
-        } else {
-          $stock.text(`В наличии: ${data.stock}`);
-        }
+      if (data.stock <= 0)        $stock.text("Нет в наличии");
+      else if (data.stock < 10)   $stock.text(`Осталось ${data.stock} шт.`);
+      else                        $stock.text(`В наличии: ${data.stock}`);
+
+      // бейдж на выбранной кнопке
+      $(`.cart-qty-badge[data-variant-id="${variantId}"]`)
+          .text(data.qty_in_cart || "");
+
+      // если qty_in_cart == stock → disable "+"
+     if (data.can_increment) {
+        $(`.product-cart-block[data-product-id="${data.product_id}"] .increment`)
+            .removeClass("disabled");
       }
-    }
   });
 });
 
-// 🧱 При загрузке страницы сразу блокируем кнопку, если товар с размерами
-$(document).ready(function () {
-  const $btn = $(".product-cart-block .add-to-cart");
-  if ($(".variant-option").length && !$btn.data("variant-id")) {
-    $btn.attr("disabled", true);
-  }
+// toast при попытке превысить остаток
+$(document).on("click", ".increment.disabled", function () {
+  alert("Все товары этого размера уже в корзине.");
+  return false;
 });

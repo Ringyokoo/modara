@@ -58,3 +58,5 @@ body {
   border-color: black;
 }
 
+.cart-qty-badge:empty { display: none; }
+

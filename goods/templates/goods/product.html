@@ -42,21 +42,24 @@
             {% if variants %}
               <div id="variant-selector" data-product-id="{{ product.id }}">
                 {% for variant in variants %}
+                {% qty_in_cart variant as in_cart %}
                   <button type="button"
                           class="btn btn-outline-dark btn-sm me-2 mb-2 variant-option"
                           data-variant-id="{{ variant.id }}"
-                          data-product-id="{{ product.id }}"
-                          {% if variant.quantity == 0 %}disabled{% endif %}>
-                    {{ variant.size.name }}
-                  </button>
-                  
+                          data-product-id="{{ product.id }}">
 
-                  
+                      {{ variant.size.name }}
+
+                      {# === бейдж — рендерится ТОЛЬКО если что-то лежит в корзине === #}
+                      {% if in_cart %}
+                        <span class="cart-qty-badge ms-1"
+                              data-variant-id="{{ variant.id }}">{{ in_cart }}</span>
+                      {% endif %}
+                  </button>
                 {% endfor %}
               </div>
-              <p id="variant-stock" class="mt-2 text-muted">
-                    Выберите размер
-                  </p>
+
+              <p id="variant-stock" class="mt-2 text-muted">Выберите размер</p>
             {% else %}
               <form method="post" action="{% url 'cart:cart_add' %}">
                 {% csrf_token %}

@@ -3,32 +3,38 @@ $(document).ready(function () {
     // берем в переменную элемент разметки с id jq-notification для оповещений от ajax
     var successMessage = $("#jq-notification");
 
-    // Ловим собыитие клика по кнопке добавить в корзину
-    $(document).on("click", ".add-to-cart", function (e) {
-        // Блокируем его базовое действие
-        e.preventDefault();
+    // клик по .add-to-cart
+    $(document).on("click", ".add-to-cart:not([disabled])", function (e) {
+    e.preventDefault();
 
-        // Берем элемент счетчика в значке корзины и берем оттуда значение
-        var goodsInCartCount = $("#goods-in-cart-count");
-        var cartCount = parseInt(goodsInCartCount.text() || 0);
+    const product_id = $(this).data("product-id");
+    const variant_id = $(this).data("variant-id");
+    const add_to_cart_url = $(this).data("url");   // ← вот так!
 
-        // Получаем id товара из атрибута data-product-id
-       var product_id = $(this).data("product-id");
-       var variant_id = $(this).data("variant-id");  // поддержка размеров
+    // ✅ проверка: размер не выбран Сомнительная хуйня
+    if ($(".variant-option").length && !variant_id) {
+        successMessage.html("<span class='text-danger'>Выберите размер</span>");
+        successMessage.fadeIn(400);
+        setTimeout(function () {
+            successMessage.fadeOut(400);
+        }, 3000);
+        return;  // ⛔ прерываем
+    }
 
-        // Из атрибута href берем ссылку на контроллер django
-        var add_to_cart_url = $(this).attr("href");
-
-        // делаем post запрос через ajax не перезагружая страницу
-        $.ajax({
-            type: "POST",
-            url: add_to_cart_url,
-            data: {
-                product_id: product_id,
-                variant_id: variant_id,  // поддержка размеров
-                csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").val(),
-            },
+    $.ajax({
+        type: "POST",
+        url: add_to_cart_url,
+        data: {
+            product_id: product_id,
+            variant_id: variant_id,
+            csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").val(),
+        },
             success: function (data) {
+
+                // подменили блок с кнопкой:
+                const $block = $(`.product-cart-block[data-product-id="${product_id}"]`);
+                $block.html(data.cart_item_button_html);
+
                 // Сообщение
                 successMessage.html(data.message);
                 successMessage.fadeIn(400);
@@ -37,20 +43,35 @@ $(document).ready(function () {
                     successMessage.fadeOut(400);
                 }, 3000);
 
-                // Увеличиваем количество товаров в корзине (отрисовка в шаблоне)
-                cartCount++;
-                goodsInCartCount.text(cartCount);
+                updateVariantBadge(data.variant_id, data.qty_in_cart);
+                $("#goods-in-cart-count").text(data.total_qty);
 
-                // Меняем содержимое корзины на ответ от django (новый отрисованный фрагмент разметки корзины)
-                var cartItemsContainer = $("#cart-items-container");
-                cartItemsContainer.html(data.cart_items_html);
+               // ───── бейдж размера ────────────────────────────────
+                const $badge = $(`.cart-qty-badge[data-variant-id="${data.variant_id}"]`);
+
+                if ($badge.length) {
+                    // бейдж уже есть → просто обновили число
+                    $badge.text(data.qty_in_cart);
+                } else if (data.qty_in_cart > 0) {
+                    // бейджа нет → вставляем новый в кнопку-с-размером
+                    $(`.variant-option[data-variant-id="${data.variant_id}"]`)
+                        .append(
+                        `<span class="cart-qty-badge ms-1" data-variant-id="${data.variant_id}">
+                            ${data.qty_in_cart}
+                        </span>`
+                        );
+                }
+
+                if (data.can_increment === false) {
+                $(`button.increment[data-cart-id="${data.cart_id}"]`)
+                    .addClass("disabled");
+                } else {
+                $(`button.increment[data-cart-id="${data.cart_id}"]`)
+                    .removeClass("disabled");
+                }
 
                 // Обновляем содержимое корзины
                 $("#cart-items-container").html(data.cart_items_html);
-
-                // Меняем блок кнопки
-                $(`.product-cart-block[data-product-id="${product_id}"]`).html(data.cart_item_button_html);
-               
 
             },
 
@@ -60,6 +81,15 @@ $(document).ready(function () {
         });
     });
 
+    // Обновляем бейдж у размера
+    function updateVariantBadge(variantId, qty) {
+        const $badge = $(`.cart-qty-badge[data-variant-id="${variantId}"]`);
+        if (qty > 0) {
+            $badge.text(qty).removeClass("d-none");
+        } else {
+            $badge.text("").addClass("d-none");
+        }
+    }
 
 
 
@@ -70,7 +100,6 @@ $(document).ready(function () {
 
         // Берем элемент счетчика в значке корзины и берем оттуда значение
         var goodsInCartCount = $("#goods-in-cart-count");
-        var cartCount = parseInt(goodsInCartCount.text() || 0);
 
         // Получаем id корзины из атрибута data-cart-id
         var cart_id = $(this).data("cart-id");
@@ -95,13 +124,12 @@ $(document).ready(function () {
                     successMessage.fadeOut(400);
                 }, 3000);
 
-                // Уменьшаем количество товаров в корзине (отрисовка)
-                cartCount -= data.quantity_deleted;
-                goodsInCartCount.text(cartCount);
 
-                // Меняем содержимое корзины на ответ от django (новый отрисованный фрагмент разметки корзины)
-                // var cartItemsContainer = $("#cart-items-container");
-                // cartItemsContainer.html(data.cart_items_html);
+                // убрать бейдж
+                $(`.cart-qty-badge[data-variant-id="${data.variant_id}"]`).text("");
+
+                updateVariantBadge(data.variant_id, 0); 
+                $("#goods-in-cart-count").text(data.total_qty);
 
                  // Обновляем корзину
                 $("#cart-items-container").html(data.cart_items_html);
@@ -141,23 +169,7 @@ $(document).ready(function () {
         }
     });
 
-    // Обработчик события для увеличения значения
-    $(document).on("click", ".increment", function () {
-        // Берем ссылку на контроллер django из атрибута data-cart-change-url
-        var url = $(this).data("cart-change-url");
-        // Берем id корзины из атрибута data-cart-id
-        var cartID = $(this).data("cart-id");
-        // Ищем ближайшеий input с количеством 
-        var $input = $(this).closest('.input-group').find('.number');
-        // Берем значение количества товара
-        var currentValue = parseInt($input.val());
-
-        $input.val(currentValue + 1);
-
-        // Запускаем функцию определенную ниже
-        // с аргументами (id карты, новое количество, количество уменьшилось или прибавилось, url)
-        updateCart(cartID, currentValue + 1, 1, url);
-    });
+    
 
     function updateCart(cartID, quantity, change, url) {
         $.ajax({
@@ -171,16 +183,42 @@ $(document).ready(function () {
  
             success: function (data) {
                 var goodsInCartCount = $("#goods-in-cart-count");
-                var cartCount = parseInt(goodsInCartCount.text() || 0);
-                cartCount += change;
-                goodsInCartCount.text(cartCount);
+
+                updateVariantBadge(data.variant_id, data.qty_in_cart);
+                $("#goods-in-cart-count").text(data.total_qty);
+
+                // ───── бейдж размера ────────────────────────────────
+                const $badge = $(`.cart-qty-badge[data-variant-id="${data.variant_id}"]`);
+
+                if ($badge.length) {
+                    // бейдж уже есть → просто обновили число
+                    $badge.text(data.qty_in_cart);
+                } else if (data.qty_in_cart > 0) {
+                    // бейджа нет → вставляем новый в кнопку-с-размером
+                    $(`.variant-option[data-variant-id="${data.variant_id}"]`)
+                        .append(
+                        `<span class="cart-qty-badge ms-1" data-variant-id="${data.variant_id}">
+                            ${data.qty_in_cart}
+                        </span>`
+                        );
+                }
+                
+
+                $(`button.increment[data-cart-id="${data.cart_id}"]`)
+                    .closest(".input-group")
+                    .find("input.number")
+                    .val(data.quantity);
+
+                if (data.quantity === 0) {
+                $(`.product-cart-block[data-product-id="${data.product_id}"]`).html(data.cart_item_button_html);
+                }
+
+                $(`button.increment[data-cart-id="${data.cart_id}"]`)
+                    .toggleClass("disabled", !data.can_increment);
 
                 $("#cart-items-container").html(data.cart_items_html);
 
-                // 🔁 ВСЕГДА обновляем .product-cart-block, если сервер прислал новый html
-                if (data.cart_item_button_html && data.product_id) {
-                    $(`.product-cart-block[data-product-id="${data.product_id}"]`).html(data.cart_item_button_html);
-                }
+                
             },
             error: function (data) {
                 console.log("Ошибка при добавлении товара в корзину");
@@ -202,6 +240,9 @@ $(document).ready(function () {
         $('#exampleModal').appendTo('body');
 
         $('#exampleModal').modal('show');
+
+        $(".variant-option").removeClass("active");
+        $(".product-cart-block .add-to-cart").removeAttr("data-variant-id").attr("disabled", true);
     });
 
     // Собыите клик по кнопке закрыть окна корзины
@@ -244,57 +285,25 @@ $(document).ready(function () {
     });
     });
 
-    
+    // Обработчик события для увеличения значения
+    $(document).on("click", ".increment", function () {
+        // Берем ссылку на контроллер django из атрибута data-cart-change-url
+        var url = $(this).data("cart-change-url");
+        // Берем id корзины из атрибута data-cart-id
+        var cartID = $(this).data("cart-id");
+        // Ищем ближайшеий input с количеством 
+        var $input = $(this).closest('.input-group').find('.number');
+        // Берем значение количества товара
+        var currentValue = parseInt($input.val());
 
-
-
-
-    // // Форматирования ввода номера телефона в форме (xxx) xxx-хххx
-    // document.getElementById('id_phone_number').addEventListener('input', function (e) {
-    //     var x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
-    //     e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '')  + (x[4] ? '-' + x[4] : '');
-    // });
-
-    // // Проверяем на стороне клинта коррекность номера телефона в форме xxx-xxx-хх-хx
-    // $('#create_order_form').on('submit', function (event) {
-    //     var phoneNumber = $('#id_phone_number').val();
-    //     var regex = /^\(\d{3}\) \d{3}-\d{2}-\d{2}$/;
-
-    //     if (!regex.test(phoneNumber)) {
-    //         $('#phone_number_error').show();
-    //         event.preventDefault();
-    //     } else {
-    //         $('#phone_number_error').hide();
-
-    //         // Очистка номера телефона от скобок и тире перед отправкой формы
-    //         var cleanedPhoneNumber = phoneNumber.replace(/[()\-\s]/g, '');
-    //         $('#id_phone_number').val(cleanedPhoneNumber);
-    //     }
-    // });
-
-//     const input_phone = document.querySelector("#id_phone_number");
-//   const iti = window.intlTelInput(input_phone, {
-//     initialCountry: "ru",  // или auto с GeoIP
-//     preferredCountries: ["ru", "de", "kz", "ua"],
-//     separateDialCode: true,
-//     utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@17/build/js/utils.js"
-//   });
-
-//   $('#create_order_form').on('submit', function (event) {
-//     if (!iti.isValidNumber()) {
-//       $('#phone_number_error').text("Некорректный номер телефона.").show();
-//       event.preventDefault();
-//     } else {
-//       $('#phone_number_error').hide();
-
-//       // Заменяем значение input на полный E.164 формат (например, +4915123456789)
-//       const formattedNumber = iti.getNumber();
-//       input.value = formattedNumber;
-//     }
-//   });
-
-//  
-
-
+        // 🧠 Новый блок — локальный максимум
+        // const max = parseInt($(this).data("max"));
+        // if (!isNaN(max) && currentValue >= max) {
+        //     // Можно добавить всплывающее сообщение тут
+        //     alert("Все товары этого размера уже добавлены в корзину.");
+        //     return;
+        // }
+        updateCart(cartID, currentValue + 1, 1, url);
+    });
 
 });

@@ -10,9 +10,7 @@ class CartQuesryset(models.QuerySet):
         return sum(cart.product_price() for cart in self)
     
     def total_quantity(self):
-        if self:
-            return sum(cart.quantity for cart in self)
-        return 0
+        return self.aggregate(models.Sum("quantity"))["quantity__sum"] or 0
 
 
 class Cart(models.Model):
@@ -28,6 +26,7 @@ class Cart(models.Model):
         db_table = 'cart'
         verbose_name = "Корзину"
         verbose_name_plural = "Корзина"
+        ordering = ["-created_timestamp"]
 
     objects = CartQuesryset().as_manager()
 

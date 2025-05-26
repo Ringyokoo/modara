@@ -66,6 +66,13 @@ class CreateOrderView(LoginRequiredMixin, FormView):
 
                     messages.success(self.request, 'Заказ оформлен!')
                     return redirect('user:profile')
+                
+                if not cart_items.exists():
+                    messages.error(self.request, "Корзина пуста!")
+                    return redirect("orders:create_order")
+
+                messages.success(self.request, "Заказ оформлен!")
+                return redirect("users:profile")
         except ValidationError as e:
             messages.success(self.request, str(e))
             return redirect('orders:create_order')
