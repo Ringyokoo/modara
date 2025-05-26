@@ -46,8 +46,8 @@
                   <button type="button"
                           class="btn btn-outline-dark btn-sm me-2 mb-2 variant-option"
                           data-variant-id="{{ variant.id }}"
-                          data-product-id="{{ product.id }}">
-
+                          data-product-id="{{ product.id }}"
+                          {% if not variant.quantity %}disabled{% endif %}>
                       {{ variant.size.name }}
 
                       {# === бейдж — рендерится ТОЛЬКО если что-то лежит в корзине === #}
@@ -66,11 +66,7 @@
                 <input type="hidden" name="product_id" value="{{ product.id }}">
                 <button type="submit" class="btn btn-dark">Добавить в корзину</button>
               </form>
-              {% if product.quantity < 10 %}
-                <p class="text-danger mt-2">Осталось {{ product.quantity }} шт.</p>
-              {% else %}
-                <p class="text-muted mt-2">В наличии: {{ product.quantity }}</p>
-              {% endif %}
+              
             {% endif %}
 
             <p class="card-text">Цена: <strong>{{ product.sell_price }} ₽</strong></p>

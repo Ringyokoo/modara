@@ -52,6 +52,10 @@ class CreateOrderView(LoginRequiredMixin, FormView):
                     # определяем объект, в котором храним реальный остаток
                     stock_obj = cart.variant if cart.variant else cart.product
                     if stock_obj.quantity < cart.quantity:
+
+                        cart.is_available = False
+                        cart.save(update_fields=["is_available"])
+
                         raise ValidationError(
                             f"Товара «{stock_obj}» осталось лишь {stock_obj.quantity} шт."
                         )

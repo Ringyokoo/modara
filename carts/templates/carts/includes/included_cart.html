@@ -20,19 +20,30 @@
     <li class="list-group-item">
         <div class="row text-center">
         <div class="col p-0">
-            <div class="input-group">
-            <span class="input-group-btn"><button type="button" class="btn btn-dark btn-sm decrement" data-cart-id="{{cart.id}}" data-cart-change-url="{% url "cart:cart_change" %}">{% csrf_token %}-</button></span>
-            <input type="text" class="form-control number" value="{{cart.quantity}}" readonly />
-            <span class="input-group-btn"><button type="button"
-                    class="btn btn-dark btn-sm increment{% if cart.variant %}{% if cart.quantity >= cart.variant.quantity %} disabled{% endif %}{% else %}{% if cart.quantity >= cart.product.quantity %} disabled{% endif %}{% endif %}"
-                    data-cart-id="{{ cart.id }}"
-                    {% if cart.variant %}
-                    data-variant-id="{{ cart.variant.id }}"
-                    {% endif %}
-                    data-cart-change-url="{% url 'cart:cart_change' %}">
-                {% csrf_token %}+
-            </button></span>
-            </div>
+            {% if cart.is_available %}
+                <div class="input-group">
+                    <span class="input-group-btn">
+                    <button type="button" class="btn btn-dark btn-sm decrement"
+                            data-cart-id="{{ cart.id }}"
+                            data-cart-change-url="{% url 'cart:cart_change' %}">
+                        {% csrf_token %}-
+                    </button>
+                    </span>
+                    <input type="text" class="form-control number" value="{{ cart.quantity }}" readonly />
+                    <span class="input-group-btn">
+                    <button type="button"
+                            class="btn btn-dark btn-sm increment{% if cart.variant %}{% if cart.quantity >= cart.variant.quantity %} disabled{% endif %}{% else %}{% if cart.quantity >= cart.product.quantity %} disabled{% endif %}{% endif %}"
+                            data-cart-id="{{ cart.id }}"
+                            {% if cart.variant %}data-variant-id="{{ cart.variant.id }}"{% endif %}
+                            data-cart-change-url="{% url 'cart:cart_change' %}">
+                        {% csrf_token %}+
+                    </button>
+                    </span>
+                </div>
+            {% else %}
+                <p class="text-danger mb-0">Нет в наличии</p>
+            {% endif %}
+
         </div>
         <div class="col p-0">
             <p>x {{cart.product.sell_price}} =</p>
