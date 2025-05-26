@@ -4,7 +4,8 @@ from django.contrib.auth.views import LoginView
 from django.contrib import auth, messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
-from django.db.models import Prefetch
+from django.db import transaction
+from django.db.models import F, Prefetch
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
@@ -26,29 +27,52 @@ class UserLoginView(LoginView):
         if redirect_page and redirect_page != reverse('user:logout'):
             return redirect_page
         return reverse_lazy('main:index')
-    
     def form_valid(self, form):
         session_key = self.request.session.session_key
+        user        = form.get_user()
+        auth.login(self.request, user)
 
-        user = form.get_user()
+        if not session_key:
+            return HttpResponseRedirect(self.get_success_url())
 
-        if user:
-            auth.login(self.request, user)
-            if session_key:
-                # delete old authorized user carts
-                forgot_carts = Cart.objects.filter(user=user)
-                if forgot_carts.exists():
-                    forgot_carts.delete()
-                # add new authorized user carts from anonimous session
-                Cart.objects.filter(session_key=session_key).update(user=user)
+        #
+        # 1️⃣ корзины анонимной сессии
+        #
+        anon_carts = Cart.objects.filter(session_key=session_key, user__isnull=True)
 
-                messages.success(self.request, f"{user.username}, Вы вошли в аккаунт")
+        if anon_carts.exists():
+            with transaction.atomic():
+                #
+                # 2️⃣ пробуем «приклеить» анонимные корзины к существующим
+                #
+                for anon in anon_carts.select_related("product", "variant"):
+                    # ищем совпадение по product+variant
+                    user_cart, created = Cart.objects.get_or_create(
+                        user=user,
+                        product=anon.product,
+                        variant=anon.variant,
+                        defaults={
+                            "quantity": anon.quantity,
+                            "session_key": None,
+                        },
+                    )
+                    if not created:
+                        # уже была такая позиция – увеличиваем qty
+                        user_cart.quantity = F("quantity") + anon.quantity
+                        user_cart.save(update_fields=["quantity"])
 
-                return HttpResponseRedirect(self.get_success_url())
+                #
+                # 3️⃣ удаляем анонимные записи
+                #
+                anon_carts.delete()
+
+        # 👍 корзина пользователя никуда не исчезла
+        messages.success(self.request, f"{user.username}, Вы вошли в аккаунт")
+        return HttpResponseRedirect(self.get_success_url())
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Home - Авторизация'
+        context['title'] = 'modARa - Авторизация'
         return context
 
 
@@ -73,7 +97,7 @@ class UserRegistrationView(CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Home - Регистрация'
+        context['title'] = 'modARa - Регистрация'
         return context
 
 
@@ -95,7 +119,7 @@ class UserProfileView(LoginRequiredMixin, CacheMixin, UpdateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Home - Кабинет'
+        context['title'] = 'modARa - Кабинет'
 
 
         orders = Order.objects.filter(user=self.request.user).prefetch_related(
@@ -114,7 +138,7 @@ class UserCartView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Home - Корзина'
+        context['title'] = 'modARa - Корзина'
         return context
     
 

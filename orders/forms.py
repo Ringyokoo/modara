@@ -21,17 +21,33 @@ class CreateOrderForm(forms.Form):
             ],
         )
 
-    def clean_phone_number(self):
-        data = self.cleaned_data['phone_number']
+    # def clean_phone_number(self):
+    #     data = self.cleaned_data['phone_number']
 
-        if not data.isdigit():
-            raise forms.ValidationError("Номер телефона должен содержать только цифры")
+    #     if not data.isdigit():
+    #         raise forms.ValidationError("Номер телефона должен содержать только цифры")
         
-        pattern = re.compile(r'^\d{10}$')
-        if not pattern.match(data):
-            raise forms.ValidationError("Неверный формат номера")
+    #     pattern = re.compile(r'^\d{10}$')
+    #     if not pattern.match(data):
+    #         raise forms.ValidationError("Неверный формат номера")
 
-        return data
+    #     return data
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        requires_delivery = cleaned_data.get("requires_delivery")
+
+        # если самовывоз, очищаем delivery_address
+        if requires_delivery == "0":
+            cleaned_data["delivery_address"] = ""
+
+        # если доставка, но адрес пуст — кидаем ошибку
+        elif requires_delivery == "1" and not cleaned_data.get("delivery_address"):
+            self.add_error("delivery_address", "Введите адрес доставки")
+
+        return cleaned_data
+    
+
 
 
 
