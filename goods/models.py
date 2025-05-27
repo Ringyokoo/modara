@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import JSONField
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.forms import ValidationError
 from django.urls import reverse
 
 from django.utils.text import slugify
@@ -122,6 +123,28 @@ class Products(models.Model):
     )
     subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Подкатегория")
     gender = models.CharField(max_length=1, choices=Gender.choices, default=Gender.UNISEX, verbose_name="Пол")
+
+    
+    def validate_model3d_extension(file):
+        if not file.name.lower().endswith(('.glb', '.gltf')):
+            raise ValidationError("Разрешены только файлы .glb и .gltf")
+    
+    model3d = models.FileField(
+        upload_to="models_3d", blank=True, null=True, verbose_name="Модель 3D"
+    )
+    
+    model_position = models.JSONField(
+        blank=True, null=True,
+        help_text='{"x": 0, "y": -10, "z": -70}'
+    )
+    model_rotation = models.JSONField(
+        blank=True, null=True,
+        help_text='{"x": -0.1, "y": 45, "z": 0}'
+    )
+    model_scale_ratio = models.SmallIntegerField(
+        blank=True, null=True,
+        help_text='50'
+    )
 
     class Meta:
         db_table = "product"

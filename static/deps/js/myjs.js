@@ -125,12 +125,18 @@ $(document).on("click", ".variant-option:not([disabled])", function () {
   $.get("/cart/get-button/", { variant_id: variantId }, function (data) {
       const $block = $(`.product-cart-block[data-product-id="${productId}"]`);
       $block.html(data.html);                                   // кнопка
-
+      console.log(data);
       // показываем stock
       const $stock = $("#variant-stock");
       if (data.stock <= 0)        $stock.text("Нет в наличии");
       else if (data.stock < 10)   $stock.text(`Осталось ${data.stock} шт.`);
       else                        $stock.text(`В наличии: ${data.stock}`);
+
+      // if(data.var_price) {
+      const $variant_price = $("#variant-price");
+      $variant_price.html(`<p class="card-text" id="variant-price">Цена: <strong>${data.var_price} ₽</strong></p`);
+      // }
+
 
       // бейдж на выбранной кнопке
       $(`.cart-qty-badge[data-variant-id="${variantId}"]`)

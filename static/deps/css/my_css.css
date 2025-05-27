@@ -60,3 +60,40 @@ body {
 
 .cart-qty-badge:empty { display: none; }
 
+#container {
+      position: relative;
+      width: 640px;
+      height: 480px;
+      background: black;
+      border: 1px solid #444;
+      overflow: hidden;
+    }
+
+    #video,
+    canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    #video {
+      transform: scaleX(-1);
+    }
+
+
+    #togglePoints {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 6px 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }

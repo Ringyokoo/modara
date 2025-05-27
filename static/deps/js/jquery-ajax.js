@@ -250,6 +250,22 @@ $(document).ready(function () {
         $('#exampleModal').modal('hide');
     });
 
+
+    // При клике по Посмотреть в AR корзины открываем всплывающее(модальное) окно
+    $('#modalButtonAR').click(function () {
+        $('#exampleModalAR').appendTo('body');
+
+        $('#exampleModalAR').modal('show');
+
+        $(".variant-option").removeClass("active");
+        $(".product-cart-block .add-to-cart").removeAttr("data-variant-id").attr("disabled", true);
+    });
+
+    // Собыите клик по кнопке закрыть окна AR
+    $('#exampleModalAR .btn-close').click(function () {
+        $('#exampleModalAR').modal('hide');
+    });
+
     // Обработчик события радиокнопки выбора способа доставки
     $("input[name='requires_delivery']").change(function() {
         var selectedValue = $(this).val();

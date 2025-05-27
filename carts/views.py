@@ -148,6 +148,7 @@ def get_cart_button(request):
         "stock": variant.quantity,
         "qty_in_cart": Cart.objects.filter(variant=variant).first().quantity if
                        Cart.objects.filter(variant=variant).exists() else 0,
+        "var_price": variant.price,
     })
 
     

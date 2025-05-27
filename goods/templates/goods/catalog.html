@@ -68,7 +68,6 @@
             <img src="{% static 'deps/images/Not found image.png' %}" class="card-img-top" alt="{{ product.name }}" />
           {% endif %}
           <div class="card-body">
-            <p>{{ product.gender }}</p>
             <a href="{% url 'catalog:product' product.slug %}"><p class="card-title">{{ product.name }}</p></a>
             <p class="card-text text-truncate">{{ product.description }}</p>
             <p class="product_id">{{ product.display_id }}</p>
@@ -87,13 +86,20 @@
               <span class="badge bg-warning text-dark">Скидка {{ product.calculate_discount }} %</span>
               {% endif %}
 
-              {% comment %} <p>
-                <strong>{{ product.price }} ₽</strong>
-              </p> {% endcomment %}
-              <a href="{% url "cart:cart_add" %}" class="btn add-to-cart" data-product-id="{{product.id}}">
+              {% comment %} Взята если вдруг захочется сделать {% endcomment %}
+              {% comment %} <a href="{% url 'carts:cart_add' %}"
+                data-url="{% url 'carts:cart_add' %}"
+                class="btn btn-dark add-to-cart"
+                data-product-id="{{ product.id }}"
+                {% if product.quantity == 0 %}disabled{% endif %}>
+                {% csrf_token %}Добавить в корзину
+              </a> {% endcomment %}
+
+
+              {% comment %} <a href="{% url "cart:cart_add" %}" class="btn add-to-cart" data-product-id="{{product.id}}">
                 {% csrf_token %}
                 <img class="mx-1" src="{% static 'deps/icons/cart-plus.svg' %}" alt="Catalog Icon" width="32" height="32" />
-              </a>
+              </a> {% endcomment %}
             </div>
           </div>
         </div>

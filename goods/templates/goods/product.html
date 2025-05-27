@@ -60,18 +60,14 @@
               </div>
 
               <p id="variant-stock" class="mt-2 text-muted">Выберите размер</p>
-            {% else %}
-              <form method="post" action="{% url 'cart:cart_add' %}">
-                {% csrf_token %}
-                <input type="hidden" name="product_id" value="{{ product.id }}">
-                <button type="submit" class="btn btn-dark">Добавить в корзину</button>
-              </form>
               
             {% endif %}
-
-            <p class="card-text">Цена: <strong>{{ product.sell_price }} ₽</strong></p>
+            <p class="card-text" id="variant-price">Цена: <strong>{{ product.sell_price }} ₽</strong></p>
             <h5 class="card-title">{{ product.name }}</h5>
             <p class="card-text">{{ product.description }}</p>
+            {% if not variants %}
+              {% include 'goods/viewAR.html' %}
+            {% endif %}
             <p class="card-text">{{ product.composition }}</p>
             <p class="card-text">{{ product.color }}</p>
             <p class="card-text"><a href="{{ product.link }}" target="_blank">Перейти на сайт</a></p>
