@@ -17,15 +17,11 @@
       script.src = '/static/deps/js/ar-view.js';
 
       script.setAttribute('data-model-url', dataEl.dataset.modelUrl || '');
-    //   script.setAttribute('data-has-textures', dataEl.dataset.hasTextures || 'false');
+    
       script.setAttribute('data-base-color', dataEl.dataset.baseColor || '');
       script.setAttribute('data-model-scale', dataEl.dataset.modelScale || '');
-    //   script.setAttribute('data-model-position', dataEl.dataset.modelPosition || '{}');
-    //   script.setAttribute('data-model-scale', dataEl.dataset.modelScale || '{}');
 
-      
-        // script.setAttribute('data-diffuse-map', dataEl.dataset.diffuseMap || '');
-        // script.setAttribute('data-normal-map', dataEl.dataset.normalMap || '');
+      script.setAttribute('data-product-subcategory', dataEl.dataset.productSubcategory || '');
       
 
       document.body.appendChild(script);
