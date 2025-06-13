@@ -13,23 +13,26 @@
 {% endblock css %}
 
 <div>
-    <button type="button" class="btn btn-dark btn-secondary d-flex" id="modalButtonAR" aria-expanded="false" data-bs-toggle="modal"         
+     {% comment %} {% if product.model3d %} {% endcomment %}
+    <button type="button" class="btn btn-dark btn-secondary d-flex mb-3 " id="modalButtonAR" aria-expanded="false" data-bs-toggle="modal"         
     data-bs-target="#exampleModalAR">
         Посмотреть в AR
     </button>
-    </div>
+    {% comment %} {% endif %} {% endcomment %}
     <!-- Разметка модального окна корзины -->
     <div class="modal fade" id="exampleModalAR" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
+            <div class="modal-content" style="width: 700px;">
                 <div class="modal-header">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" id="close-modal-btn" aria-label="Close"></button>
+
                 </div>
+                
                 <div class="modal-body">
                     <h3 class="text-center mb-4">Просмотр в AR</h3>
                     <div id="container">
                         <video id="video" playsinline autoplay></video>
-                        <button id="togglePoints">Toggle Points</button>
+                        <button id="togglePoints">Посмотреть маску лица</button>
                     </div>
                          <!-- MediaPipe -->
 
@@ -38,14 +41,12 @@
 
                             <!-- Закончилась разметка корзины -->
                 </div>
-           
             </div>
         </div>
     </div>
 </div>
 <div id="ar-model-data"
      data-model-url="{{ product.model3d.url }}"
-     
      data-base-color="{{ product.base_color }}"
      data-model-scale="{{ product.model_scale_ratio }}"
 

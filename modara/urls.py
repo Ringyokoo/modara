@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views import static
 
-from debug_toolbar.toolbar import debug_toolbar_urls
+# from debug_toolbar.toolbar import debug_toolbar_urls
 from django.conf.urls.static import static
 
 from modara import settings
@@ -38,4 +38,4 @@ urlpatterns = [
 
 if DEBUG:
     urlpatterns += [
-    ] + debug_toolbar_urls() + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

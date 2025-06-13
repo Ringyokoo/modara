@@ -7,9 +7,9 @@
 {% endblock %}
 
 {% block content %}
+
 <div class="container">
   <div class="row mt-1">
-    <div class="col-lg-2"></div>
     <div class="col-lg-10">
       <div class="container mt-5">
         <div class="card mb-4 custom-shadow">
@@ -18,8 +18,25 @@
             <div class="col-md-4">
               <img src="{{ product.image.url }}" class="img-thumbnail" data-bs-toggle="modal" data-bs-target="#imageModal1" />
             </div>
-            <div class="col-md-4">
-              <p class="product_id mt-3">id: {{ product.display_id }}</p>
+            <div class="col-md-4 mt-5">
+              <div class="product-details">
+                <div class="detail-row">
+                  <span class="label">ID</span><span class="value">{{product.id}}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Состав, %</span><span class="value">{{product.composition}}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Цвет</span><span class="value">{{ product.get_color_display }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Артикул</span><span class="value">{{ product.slug }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Перейти на сайт</span><span class="value"><a href="{{ product.link }}" target="_blank"> Ссылка</a></span>
+                </div>
+              </div>
+
             </div>
             <!-- Модалка -->
             <div class="modal fade" id="imageModal1" tabindex="-1" aria-labelledby="imageModal1Label" aria-hidden="true">
@@ -65,12 +82,15 @@
             <p class="card-text" id="variant-price">Цена: <strong>{{ product.sell_price }} ₽</strong></p>
             <h5 class="card-title">{{ product.name }}</h5>
             <p class="card-text">{{ product.description }}</p>
-            {% if not variants %}
+            {% if product.model3d %}
               {% include 'goods/viewAR.html' %}
+            {% comment %} {% endif %} {% endcomment %}
+            {% else %}
+            <button type="button" class="btn btn-dark btn-secondary d-flex mb-3 " id="modalButtonAR" aria-expanded="false" data-bs-toggle="modal"         
+    data-bs-target="#exampleModalAR">
+        Посмотреть в AR
+    </button>
             {% endif %}
-            <p class="card-text">{{ product.composition }}</p>
-            <p class="card-text">{{ product.color }}</p>
-            <p class="card-text"><a href="{{ product.link }}" target="_blank">Перейти на сайт</a></p>
 
             <div class="product-cart-block" data-product-id="{{ product.id }}">
               {% include "carts/includes/cart_item_button.html" with product=product %}

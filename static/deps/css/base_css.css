@@ -1,0 +1,108 @@
+/* Import a fun, modern font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap');
+
+
+/* Navbar styling */
+.navbar {
+    background-color: #626a89 !important;
+    /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 15px 0; */
+    font-family: 'Quicksand', sans-serif;
+}
+
+.form-control {
+    background-color: white;
+}
+
+
+.btn-outline-success {
+    background-color: white !important;
+    border-color: #c7a476 !important;
+    color: #3f4458 !important;
+}
+
+.dropdown-menu{
+    background-color: #ffffff !important;
+}
+
+#category-dropdown {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 250px !important;
+    height: 100vh !important;
+    padding-top: 0% !important;
+    /* Full viewport height for scrolling */
+    
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2) !important;
+    border-radius: 0 4px 4px 0 !important;
+    padding: 40px 15px 15px 15px !important;
+    /* Extra top padding for close button */
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s ease-in-out !important;
+    font-family: 'Quicksand', sans-serif !important;
+    /* visibility: hidden !important; */
+    overflow-y: auto !important;
+    /* Enable vertical scrolling */
+    -webkit-overflow-scrolling: touch !important;
+    /* Smooth scrolling on mobile */
+    background-color: white !important;
+}
+
+#category-dropdown.show {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+}
+
+/* Catalog dropdown items */
+.dropdown-menu .dropdown-item {
+    padding: 8px 10px;
+    color: #565E81 !important;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #f8f8f8 !important;
+    color: #a6afd3 !important;
+}
+
+.btn-dark{
+    background-color: #626a89 !important;
+    border-color: #626a89 !important;
+}
+
+.btn-dark:hover{
+    background-color: #a6afd3 !important;
+    border-color: #a6afd3 !important;
+}
+
+/* Navbar brand with logo replacing 'o' in modARa */
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    margin-right: 20px;
+}
+
+.navbar-brand .logo {
+    width: 24px;
+    height: 24px;
+    margin: 0 2px;
+    vertical-align: middle;
+}
+
+.text-purp{
+    color: #626a89 !important;
+}
+
+.page-item.active a{
+    background-color: #626a89 !important;
+    border-color: #a6afd3 !important;
+    color: white !important;
+}
+
+.page-link{
+    color: #626a89 !important;
+}

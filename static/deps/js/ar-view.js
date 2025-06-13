@@ -56,6 +56,9 @@ async function initAR() {
     const renderer = new THREE.WebGLRenderer({ alpha: true });
     renderer.setSize(videoWidth, videoHeight);
     container.appendChild(renderer.domElement);
+    renderer.setPixelRatio(window.devicePixelRatio);   // сглаживание
+renderer.shadowMap.enabled = true;                 // тени
+
 
     // Точки лица
     const facePoints = [];
@@ -71,16 +74,22 @@ async function initAR() {
 
     // освещение
     // Создаём новое освещение
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);  // Более яркий общий свет
-    scene.add(ambientLight);
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));  // мягкий общий свет
 
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 2.5);  // Ещё ярче
-    directionalLight.position.set(5, 8, 6);  // Выше и спереди для равномерного освещения
-    scene.add(directionalLight);
+const mainLight = new THREE.DirectionalLight(0xffffff, 1.5);
+mainLight.position.set(0, 2, 3);
+mainLight.castShadow = true;
+scene.add(mainLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffffff, 1.0);  // Усиленный заполняющий свет
-    fillLight.position.set(-3, 2, -4);  // Слева и сзади
-    scene.add(fillLight);
+// Дополнительные fill-light по бокам:
+const sideLight1 = new THREE.DirectionalLight(0xffffff, 0.5);
+sideLight1.position.set(-3, 1, -2);
+scene.add(sideLight1);
+
+const sideLight2 = new THREE.DirectionalLight(0xffffff, 0.5);
+sideLight2.position.set(3, 1, -2);
+scene.add(sideLight2);
+
 
     // Обновляем рендеринг
     renderer.render(scene, camera);
@@ -114,6 +123,23 @@ async function initAR() {
 
         modelD.position.set(0, 0, position.z ?? -40);
         modelD.rotation.y = rotation.y;
+
+        modelD.traverse((child) => {
+    if (child.isMesh) {
+        child.geometry.computeVertexNormals();
+
+        if (!child.material.isMeshStandardMaterial) {
+            child.material = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                metalness: 0.2,
+                roughness: 0.5
+            });
+        }
+
+        child.castShadow = true;
+        child.receiveShadow = true;
+    }
+});
 
         if (subcategory === "Серьги") {
             const leftClone = modelD.clone(true);
@@ -261,16 +287,11 @@ async function initAR() {
                 const distance = Math.sqrt(distX ** 2 + distY ** 2 + distZ ** 2);
                 leftEarring.scale.setScalar(distance * videoWidth / videoHeight * modelScale);
                 rightEarring.scale.setScalar(distance * videoWidth / videoHeight * modelScale);
-                // leftEarring.scale.set(scale.x, scale.y, scale.z);
-                // rightEarring.scale.set(scale.x, scale.y, scale.z);
-
-                // const depthDiff = leftEar.z - rightEar.z;
+               
 
                 leftEarring.visible = angleY > -0.3;   // видно левое ухо
                 rightEarring.visible = angleY < 0.3;   // видно правое ухо
 
-                // leftEarring.visible = true;
-                // rightEarring.visible = true;
             }
         }
 
@@ -295,5 +316,22 @@ if (document.readyState === 'loading') {
 } else {
     initAR();              // DOM уже есть, модалка уже открыта
 }
+
+document.getElementById('close-modal-btn').addEventListener('click', () => {
+    const video = document.getElementById('video');
+    const stream = video?.srcObject;
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        console.log('📷 Камера остановлена');
+    }
+
+    // Закрытие модального окна вручную
+    const modalEl = document.querySelector('#yourModalId'); // ← поменяй на свой ID
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) modal.hide();
+});
+
 
 console.log('📦 ar-view.js loaded');

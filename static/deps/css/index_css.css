@@ -1,0 +1,144 @@
+
+.sale-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+    padding: 20px;
+}
+
+.sale-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 30%;
+    height: 80vh;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+}
+
+.left {
+    background-color: #d4a373; /* Tan color */
+}
+
+.center {
+    background-color: #ffffff;
+    width: 40%;
+    text-align: center;
+    padding: 20px;
+}
+
+.right {
+    background-color: #5e6a8a; /* Dark blue */
+}
+
+.section-image {
+    width: 100%;
+    height: 20%;
+    object-fit: cover;
+}
+
+.top {
+    margin-bottom: 10px;
+}
+
+.bottom {
+    margin-top: 10px;
+}
+
+.model-image {
+    position: absolute;
+    top: 60%;
+    transform: translateY(-50%);
+}
+
+.model-image img {
+    width: 100%;
+    height: auto;
+}
+
+.sale-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.sale-subtitle {
+    font-size: 1.2rem;
+    color: #666;
+    margin: 10px 0;
+}
+
+.buy-now {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #333;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    margin-top: 20px;
+    transition: background-color 0.3s ease;
+}
+
+.buy-now:hover {
+    background-color: #565E81;
+}
+
+
+
+h1 {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+p {
+    font-size: 1rem;
+    color: #666;
+    margin: 10px 0;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .sale-container {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .sale-section {
+        width: 90%;
+        height: 400px;
+        margin-bottom: 20px;
+    }
+
+    .center {
+        width: 90%;
+        padding: 15px;
+    }
+
+    .sale-title {
+        font-size: 2rem;
+    }
+
+    .sale-subtitle {
+        font-size: 1rem;
+    }
+
+    .buy-now {
+        font-size: 0.9rem;
+        padding: 8px 15px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    p {
+        font-size: 0.9rem;
+    }
+}

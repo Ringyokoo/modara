@@ -5,30 +5,30 @@ $(document).ready(function () {
 
     // клик по .add-to-cart
     $(document).on("click", ".add-to-cart:not([disabled])", function (e) {
-    e.preventDefault();
+        e.preventDefault();
 
-    const product_id = $(this).data("product-id");
-    const variant_id = $(this).data("variant-id");
-    const add_to_cart_url = $(this).data("url");   // ← вот так!
+        const product_id = $(this).data("product-id");
+        const variant_id = $(this).data("variant-id");
+        const add_to_cart_url = $(this).data("url");   // ← вот так!
 
-    // ✅ проверка: размер не выбран Сомнительная хуйня
-    if ($(".variant-option").length && !variant_id) {
-        successMessage.html("<span class='text-danger'>Выберите размер</span>");
-        successMessage.fadeIn(400);
-        setTimeout(function () {
-            successMessage.fadeOut(400);
-        }, 3000);
-        return;  // ⛔ прерываем
-    }
+        // ✅ проверка: размер не выбран Сомнительная хуйня
+        if ($(".variant-option").length && !variant_id) {
+            successMessage.html("<span class='text-danger'>Выберите размер</span>");
+            successMessage.fadeIn(400);
+            setTimeout(function () {
+                successMessage.fadeOut(400);
+            }, 3000);
+            return;  // ⛔ прерываем
+        }
 
-    $.ajax({
-        type: "POST",
-        url: add_to_cart_url,
-        data: {
-            product_id: product_id,
-            variant_id: variant_id,
-            csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").val(),
-        },
+        $.ajax({
+            type: "POST",
+            url: add_to_cart_url,
+            data: {
+                product_id: product_id,
+                variant_id: variant_id,
+                csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").val(),
+            },
             success: function (data) {
 
                 // подменили блок с кнопкой:
@@ -46,7 +46,7 @@ $(document).ready(function () {
                 updateVariantBadge(data.variant_id, data.qty_in_cart);
                 $("#goods-in-cart-count").text(data.total_qty);
 
-               // ───── бейдж размера ────────────────────────────────
+                // ───── бейдж размера ────────────────────────────────
                 const $badge = $(`.cart-qty-badge[data-variant-id="${data.variant_id}"]`);
 
                 if ($badge.length) {
@@ -56,18 +56,18 @@ $(document).ready(function () {
                     // бейджа нет → вставляем новый в кнопку-с-размером
                     $(`.variant-option[data-variant-id="${data.variant_id}"]`)
                         .append(
-                        `<span class="cart-qty-badge ms-1" data-variant-id="${data.variant_id}">
+                            `<span class="cart-qty-badge ms-1" data-variant-id="${data.variant_id}">
                             ${data.qty_in_cart}
                         </span>`
                         );
                 }
 
                 if (data.can_increment === false) {
-                $(`button.increment[data-cart-id="${data.cart_id}"]`)
-                    .addClass("disabled");
+                    $(`button.increment[data-cart-id="${data.cart_id}"]`)
+                        .addClass("disabled");
                 } else {
-                $(`button.increment[data-cart-id="${data.cart_id}"]`)
-                    .removeClass("disabled");
+                    $(`button.increment[data-cart-id="${data.cart_id}"]`)
+                        .removeClass("disabled");
                 }
 
                 // Обновляем содержимое корзины
@@ -105,7 +105,7 @@ $(document).ready(function () {
         var cart_id = $(this).data("cart-id");
         // Из атрибута href берем ссылку на контроллер django
         var remove_from_cart = $(this).attr("href");
-    
+
         // делаем post запрос через ajax не перезагружая страницу
         $.ajax({
 
@@ -128,10 +128,10 @@ $(document).ready(function () {
                 // убрать бейдж
                 $(`.cart-qty-badge[data-variant-id="${data.variant_id}"]`).text("");
 
-                updateVariantBadge(data.variant_id, 0); 
+                updateVariantBadge(data.variant_id, 0);
                 $("#goods-in-cart-count").text(data.total_qty);
 
-                 // Обновляем корзину
+                // Обновляем корзину
                 $("#cart-items-container").html(data.cart_items_html);
 
                 // 🔥 Надёжно используем возвращённый product_id
@@ -169,7 +169,7 @@ $(document).ready(function () {
         }
     });
 
-    
+
 
     function updateCart(cartID, quantity, change, url) {
         $.ajax({
@@ -180,7 +180,7 @@ $(document).ready(function () {
                 quantity: quantity,
                 csrfmiddlewaretoken: $("[name=csrfmiddlewaretoken]").val(),
             },
- 
+
             success: function (data) {
                 var goodsInCartCount = $("#goods-in-cart-count");
 
@@ -197,12 +197,12 @@ $(document).ready(function () {
                     // бейджа нет → вставляем новый в кнопку-с-размером
                     $(`.variant-option[data-variant-id="${data.variant_id}"]`)
                         .append(
-                        `<span class="cart-qty-badge ms-1" data-variant-id="${data.variant_id}">
+                            `<span class="cart-qty-badge ms-1" data-variant-id="${data.variant_id}">
                             ${data.qty_in_cart}
                         </span>`
                         );
                 }
-                
+
 
                 $(`button.increment[data-cart-id="${data.cart_id}"]`)
                     .closest(".input-group")
@@ -210,7 +210,7 @@ $(document).ready(function () {
                     .val(data.quantity);
 
                 if (data.quantity === 0) {
-                $(`.product-cart-block[data-product-id="${data.product_id}"]`).html(data.cart_item_button_html);
+                    $(`.product-cart-block[data-product-id="${data.product_id}"]`).html(data.cart_item_button_html);
                 }
 
                 $(`button.increment[data-cart-id="${data.cart_id}"]`)
@@ -218,7 +218,7 @@ $(document).ready(function () {
 
                 $("#cart-items-container").html(data.cart_items_html);
 
-                
+
             },
             error: function (data) {
                 console.log("Ошибка при добавлении товара в корзину");
@@ -226,7 +226,7 @@ $(document).ready(function () {
         });
     }
 
-     // Берем из разметки элемент по id - оповещения от django
+    // Берем из разметки элемент по id - оповещения от django
     var notification = $('#notification');
     // И через 7 сек. убираем
     if (notification.length > 0) {
@@ -267,7 +267,7 @@ $(document).ready(function () {
     });
 
     // Обработчик события радиокнопки выбора способа доставки
-    $("input[name='requires_delivery']").change(function() {
+    $("input[name='requires_delivery']").change(function () {
         var selectedValue = $(this).val();
         // Скрываем или отображаем input ввода адреса доставки
         if (selectedValue === "1") {
@@ -281,25 +281,44 @@ $(document).ready(function () {
     let selectedGender = null;
 
     document.querySelectorAll('.gender-filter').forEach(button => {
-    button.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
 
-        selectedGender = this.getAttribute('data-gender'); // ← сохраняем выбор
+            selectedGender = this.getAttribute('data-gender'); // ← сохраняем выбор
 
-        // скрываем неподходящие подкатегории
-        document.querySelectorAll('.subcategory-item').forEach(item => {
-        const itemGender = item.getAttribute('data-gender');
-        item.style.display = (itemGender === selectedGender || itemGender === 'U') ? 'list-item' : 'none';
+            // скрываем неподходящие подкатегории
+            document.querySelectorAll('.subcategory-item').forEach(item => {
+                const itemGender = item.getAttribute('data-gender');
+                item.style.display = (itemGender === selectedGender || itemGender === 'U') ? 'list-item' : 'none';
 
-        // обновляем ссылку внутри каждой подкатегории
-        const link = item.querySelector('a');
-        const url = new URL(link.href);
-        url.searchParams.set('gender', selectedGender);  // ← добавляем/заменяем параметр
-        link.href = url.toString();
+                // обновляем ссылку внутри каждой подкатегории
+                const url = new URL(window.location.href);
+                url.searchParams.set('gender', selectedGender); // обновляем или добавляем ?gender=F
+
+                // Обновляем адресную строку без перезагрузки
+                window.history.replaceState({}, '', url);
+
+                // Обновляем все ссылки в выпадающем меню
+                document.querySelectorAll('.dropdown-menu a').forEach(link => {
+                    const linkUrl = new URL(link.href);
+                    linkUrl.searchParams.set('gender', selectedGender);
+                    link.href = linkUrl.toString();
+                });
+
+                // Снимаем выделение со всех кнопок
+                document.querySelectorAll('.gender-filter').forEach(btn => {
+                    btn.classList.remove('active-gender');
+                });
+
+                // Добавляем активный класс на выбранную
+                this.classList.add('active-gender');
+            });
         });
     });
-    });
+
+
+
 
     // Обработчик события для увеличения значения
     $(document).on("click", ".increment", function () {

@@ -7,17 +7,42 @@
 
 {% block css %}
     <link rel="stylesheet" href="{% static "deps/css/my_footer_css.css" %}">
+    <link rel="stylesheet" href="{% static "deps/css/index_css.css" %}">
+    
 {% endblock css %}
 
 
 {% block content %}
-    <h1 class="mt-5 pt-5"><strong>{{ content }}</strong></h1>
+    {% comment %} <h1 class="mt-5 pt-5"><strong>{{ content }}</strong></h1> {% endcomment %}
+    {% comment %} <p>{{ text_on_page }}</p>
+    <p>{{ text_on_page_2 }}</p>
+    <p>{{ text_on_page_3 }}</p>
+    <p>{{ text_on_page_4 }}</p> {% endcomment %}
+    <div class="sale-container">
+        <div class="sale-section left">
+            
+            <div class="model-image">
+                <img src="{% static 'deps/images/leftModel.png' %}" alt="Man Sitting">
+            </div>
+        </div>
+        <div class="sale-section center">
+            <h1 class="sale-title">Скидки</h1>
+            <p class="sale-subtitle">Новая коллекция</p>
+            <a href="#" class="buy-now">Купить сейчас</a>
+            </div>
+        <div class="sale-section right">
+            
+            <div class="model-image">
+                <img src="{% static 'deps/images/rightModel.png' %}" alt="Man Standing">
+            </div>
+        </div>
+    </div>
 {% endblock content %}
-
+{% comment %} 
 {% block footer %}
     <footer class="py-4 bg-dark">
         <div class="container">
-            <p class="m-0 text-center text-white">Copyright &copy; Home Python Hub Studio 2023</p>
+            <p class="m-0 text-center text-white">modARa Чаплинска Олеся Сергеевна 2025</p>
         </div>
     </footer>
-{% endblock footer %}
+{% endblock footer %} {% endcomment %}

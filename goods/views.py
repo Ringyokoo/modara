@@ -20,6 +20,7 @@ class CatalogView(ListView):
         query = self.request.GET.get('q')
         gender = self.request.GET.get("gender")  # ← Новый параметр
         allow_empty = False
+        
 
         if query:
             goods = q_search(query)
